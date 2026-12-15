@@ -272,6 +272,7 @@
                         <span class="w-3.5 h-3.5 rounded-full bg-indigo-500 shrink-0"></span>
                         <input id="teamANameInput" type="text" value="TEAM A" aria-label="Team A Name" onchange="updateTeamName('A', this.value)" class="w-full bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800/70 focus:bg-slate-100 dark:focus:bg-slate-800 rounded-lg px-1.5 py-0.5 text-lg sm:text-xl font-extrabold tracking-wide text-indigo-600 dark:text-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
                     </div>
+                    <span id="jokersA" title="Joker cards left" class="px-2 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300 border border-amber-300/60 dark:border-amber-500/30 shrink-0">🃏 ×2</span>
                     <span id="teamABadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-sm shrink-0">
                         ACTIVE TURN
                     </span>
@@ -328,6 +329,7 @@
                         <span class="w-3.5 h-3.5 rounded-full bg-rose-500 shrink-0"></span>
                         <input id="teamBNameInput" type="text" value="TEAM B" aria-label="Team B Name" onchange="updateTeamName('B', this.value)" class="w-full bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800/70 focus:bg-slate-100 dark:focus:bg-slate-800 rounded-lg px-1.5 py-0.5 text-lg sm:text-xl font-extrabold tracking-wide text-rose-600 dark:text-rose-400 focus:outline-none focus:ring-2 focus:ring-rose-500 transition">
                     </div>
+                    <span id="jokersB" title="Joker cards left" class="px-2 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300 border border-amber-300/60 dark:border-amber-500/30 shrink-0">🃏 ×2</span>
                     <span id="teamBBadge" class="hidden px-2.5 py-1 rounded-full text-xs font-bold bg-rose-600 text-white shadow-sm shrink-0">
                         ACTIVE TURN
                     </span>
@@ -382,6 +384,23 @@
                         <i data-lucide="eye" class="w-4 h-4"></i>
                         <span>Show Secret Target (4s)</span>
                     </button>
+
+                    <!-- Joker: ready-made event card for this spectrum + secret number -->
+                    <button id="jokerBtn" onclick="useJoker()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm shadow transition disabled:opacity-40 disabled:cursor-not-allowed">
+                        <span aria-hidden="true">🃏</span>
+                        <span id="jokerBtnText">Use Joker (2 left)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- JOKER EVENT CARD (shown when a team uses a joker) -->
+            <div id="jokerPanel" class="hidden rounded-2xl p-5 sm:p-6 bg-gradient-to-r from-amber-400/20 via-amber-300/10 to-orange-400/20 border-2 border-amber-400/60 animate-pop">
+                <div class="flex items-start gap-4">
+                    <div class="text-4xl sm:text-5xl leading-none shrink-0" aria-hidden="true">🃏</div>
+                    <div class="min-w-0">
+                        <p id="jokerPanelLabel" class="text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">Joker event card</p>
+                        <p id="jokerPanelText" class="mt-1 text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 dark:text-white leading-snug"></p>
+                    </div>
                 </div>
             </div>
 
@@ -616,6 +635,10 @@
                     </div>
                 </div>
                 <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-sm">
+                    <h4 class="font-bold text-amber-700 dark:text-amber-300 mb-1">🃏 Joker Cards</h4>
+                    <p>Each team has <strong>2 jokers</strong> for the whole game. If the Clue Giver can't think of a situation, press <strong>"Use Joker"</strong>: a ready-made event card appears that matches the secret number on this spectrum. The team then guesses as usual. One joker per turn.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-sm">
                     <h4 class="font-bold text-amber-700 dark:text-amber-300 mb-1">🏆 How to Win</h4>
                     <p>The first team to reach the <strong>goal score</strong> wins (10 points by default; you can pick 7, 10 or 15 next to the round counter). To keep it fair, both teams always play the same number of turns: if the first team reaches the goal, the other team gets one last turn. If the scores are tied, play continues until one team is ahead after a full round.</p>
                 </div>
@@ -774,7 +797,8 @@
                 rightLabel: "POSITIVE AFFECT",
                 left: "Very Boring",
                 right: "Very Exciting",
-                theoryNote: "Exhibit 4-2: Positive affect goes from bored (low) to excited (high). Example clue: 'Waiting in line at the bank.'"
+                theoryNote: "Exhibit 4-2: Positive affect goes from bored (low) to excited (high). Example clue: 'Waiting in line at the bank.'",
+                cards: ["Watching paint dry on a wall.", "Waiting in a long line at the bank.", "Reading the terms and conditions of an app.", "A normal lecture on a slow afternoon.", "Going grocery shopping with a friend.", "Watching a good episode of a series at home.", "Going to a concert of a band you like.", "Your team is playing in a cup final.", "Your first day on a trip abroad.", "Jumping out of a plane for the first time (skydiving)."]
             },
             {
                 category: "Exhibit 4-2: Structure of Mood",
@@ -782,7 +806,8 @@
                 rightLabel: "NEGATIVE AFFECT",
                 left: "Totally Calm",
                 right: "Totally Stressed",
-                theoryNote: "Exhibit 4-2: Negative affect goes from calm (low) to stressed and nervous (high). Example clue: 'Your laptop dies before you save your homework.'"
+                theoryNote: "Exhibit 4-2: Negative affect goes from calm (low) to stressed and nervous (high). Example clue: 'Your laptop dies before you save your homework.'",
+                cards: ["Lying on a beach with nothing to do.", "Drinking tea on a quiet Sunday morning.", "Doing easy homework that is due next week.", "Cooking dinner for friends with plenty of time.", "Giving a short update in a group meeting.", "You are stuck in traffic and may be a little late.", "Your boss says: \"Come to my office, we need to talk.\"", "Your exam starts in 10 minutes and you forgot your ID card.", "Your laptop dies one hour before a big deadline.", "You wake up late on the day of your final exam and your phone is dead."]
             },
             {
                 category: "Exhibit 4-2: Structure of Mood",
@@ -790,7 +815,8 @@
                 rightLabel: "MOOD",
                 left: "Very Sad",
                 right: "Very Happy",
-                theoryNote: "Moods last longer than emotions and are less tied to one event. Example clue: 'Rainy Sunday, nothing to do.'"
+                theoryNote: "Moods last longer than emotions and are less tied to one event. Example clue: 'Rainy Sunday, nothing to do.'",
+                cards: ["Your pet dies.", "Your best friend moves to another country.", "You fail an exam you studied hard for.", "Your weekend plans are cancelled because of rain.", "A normal Tuesday with nothing special.", "You find money in an old jacket.", "A friend you haven't seen in years calls you.", "You get a high grade on a hard exam.", "You get the job you really wanted.", "You graduate and your whole family is there cheering for you."]
             },
             {
                 category: "Six Basic Emotions Continuum",
@@ -798,7 +824,8 @@
                 rightLabel: "BASIC EMOTION: DISGUST",
                 left: "Not Gross at All",
                 right: "Totally Gross",
-                theoryNote: "Disgust is one of the six basic emotions. Example clue: 'Finding a hair in your soup.'"
+                theoryNote: "Disgust is one of the six basic emotions. Example clue: 'Finding a hair in your soup.'",
+                cards: ["Smelling fresh bread from a bakery.", "A slightly messy desk.", "Someone eats with their mouth a little open.", "A dirty plate left in the sink overnight.", "Drinking from the same bottle as a stranger.", "Stepping in mud with your new white shoes.", "Finding a hair in your soup.", "Milk that went bad and smells sour.", "A public toilet that nobody has cleaned for days.", "Biting into an apple and finding half a worm."]
             },
             {
                 category: "OB Workplace & Affect Concepts",
@@ -806,7 +833,8 @@
                 rightLabel: "DAY OF THE WEEK",
                 left: "Feels Like Monday Morning",
                 right: "Feels Like Friday Evening",
-                theoryNote: "Exhibit 4-3: Mood is usually lower at the start of the week and higher near the weekend. Example clue: 'Your first class is cancelled.'"
+                theoryNote: "Exhibit 4-3: Mood is usually lower at the start of the week and higher near the weekend. Example clue: 'Your first class is cancelled.'",
+                cards: ["Your alarm rings at 6 AM on Monday after a long holiday.", "You have three exams this week.", "Monday lunch and your to-do list is still very long.", "Tuesday afternoon and the week feels very long.", "Wednesday: half of the week is done.", "Thursday evening with only one class tomorrow.", "Your Friday class is cancelled.", "Friday at 5 PM and all your work is finished.", "Friday night dinner with your friends.", "The first day of the summer holiday."]
             },
             {
                 category: "OB Workplace & Affect Concepts",
@@ -814,7 +842,8 @@
                 rightLabel: "EMOTIONAL LABOR",
                 left: "Totally Fake Feeling",
                 right: "Totally Real Feeling",
-                theoryNote: "Emotional labor: In surface acting you only show the feeling. In deep acting you really try to feel it. Example clue: 'A waiter smiling at a rude customer.'"
+                theoryNote: "Emotional labor: In surface acting you only show the feeling. In deep acting you really try to feel it. Example clue: 'A waiter smiling at a rude customer.'",
+                cards: ["A cashier says \"Have a nice day!\" to the 300th customer without looking up.", "Saying \"I'm fine\" when you are clearly not fine.", "Laughing at a joke you didn't understand.", "Saying \"Congratulations\" to a classmate who beat you.", "Being polite to a neighbor you don't really know.", "A nurse trying hard to stay positive after a long shift.", "A teacher who really tries to understand why a student is upset.", "A waiter who truly enjoys chatting with a regular customer.", "Hugging your friend after they pass their driving test.", "Crying with joy when your baby sister is born."]
             },
             {
                 category: "OB Workplace & Affect Concepts",
@@ -822,7 +851,8 @@
                 rightLabel: "EMOTIONAL DISSONANCE",
                 left: "Showing the Opposite of What You Feel",
                 right: "Showing Exactly What You Feel",
-                theoryNote: "Emotional dissonance: Feeling one thing but showing another. It is tiring and can lead to burnout. Example clue: 'Saying \"I love it!\" to a gift you hate.'"
+                theoryNote: "Emotional dissonance: Feeling one thing but showing another. It is tiring and can lead to burnout. Example clue: 'Saying \"I love it!\" to a gift you hate.'",
+                cards: ["Smiling and saying \"I love it!\" about a gift you hate.", "A call center worker staying sweet while a customer shouts.", "Acting happy at a party when you feel sad.", "Saying \"No problem!\" when a coworker gives you extra work.", "Hiding a little bit of nervousness before a presentation.", "Telling your friend their new haircut looks \"different\".", "Calmly telling a coworker that you are a bit upset.", "Telling your friends, \"I'm really tired today.\"", "Telling your parents openly that you are worried about exams.", "Jumping and shouting with joy after scoring a goal."]
             },
             {
                 category: "OB Workplace & Affect Concepts",
@@ -830,7 +860,8 @@
                 rightLabel: "DUCHENNE SMILE",
                 left: "Totally Fake Smile",
                 right: "Totally Real Smile",
-                theoryNote: "A real (Duchenne) smile uses the eyes too. A fake smile only uses the mouth. Example clue: 'Smiling at your boss's bad joke.'"
+                theoryNote: "A real (Duchenne) smile uses the eyes too. A fake smile only uses the mouth. Example clue: 'Smiling at your boss's bad joke.'",
+                cards: ["Smiling for an ID card photo.", "Smiling at your boss's bad joke.", "Smiling at a customer who is being rude.", "Smiling at a neighbor in the elevator.", "A polite smile when you get a boring gift card.", "Smiling when the waiter brings your food.", "Smiling at a funny video on your phone.", "Smiling when an old friend surprises you.", "Smiling when a puppy runs to you.", "Laughing until you cry with your best friends."]
             },
             {
                 category: "OB Workplace & Affect Concepts",
@@ -838,7 +869,8 @@
                 rightLabel: "FEELINGS & DECISIONS",
                 left: "Pure Logic Decision",
                 right: "Pure Feeling Decision",
-                theoryNote: "Good decisions need both logic and feelings. Example clue: 'Choosing a phone only by its price list.'"
+                theoryNote: "Good decisions need both logic and feelings. Example clue: 'Choosing a phone only by its price list.'",
+                cards: ["Choosing a phone by comparing a table of prices and battery life.", "Choosing a bank because it has the lowest fees.", "Choosing a university only by its ranking.", "Choosing a flat because it is close to work.", "Choosing a restaurant by its reviews and your mood that day.", "Buying a car mostly because you like its color.", "Taking a job because the team \"feels right\".", "Adopting a dog because it looked at you with sad eyes.", "Buying expensive concert tickets in a sudden rush of excitement.", "Quitting your job on the spot because you are angry."]
             },
             {
                 category: "OB Workplace & Affect Concepts",
@@ -846,7 +878,8 @@
                 rightLabel: "AFFECT INTENSITY",
                 left: "Barely Feel Anything",
                 right: "Feel It Very Strongly",
-                theoryNote: "Affect intensity: People feel the same event at different strengths. Example clue: 'Your team loses a match by one goal.'"
+                theoryNote: "Affect intensity: People feel the same event at different strengths. Example clue: 'Your team loses a match by one goal.'",
+                cards: ["Your bus is one minute late.", "Your coffee is a little cold.", "You lose a cheap pen.", "It rains on a day you wanted to go out.", "Your favorite TV show ends.", "You get a lower grade than you expected.", "Your team loses a match by one goal.", "Your phone is stolen.", "You win a scholarship to study abroad.", "Holding your newborn baby for the first time."]
             },
             {
                 category: "OB Workplace & Affect Concepts",
@@ -854,7 +887,8 @@
                 rightLabel: "EMOTIONAL CONTAGION",
                 left: "Makes Everyone's Mood Worse",
                 right: "Makes Everyone's Mood Better",
-                theoryNote: "Emotional contagion: Moods spread from person to person. Example clue: 'A coworker who complains all day.'"
+                theoryNote: "Emotional contagion: Moods spread from person to person. Example clue: 'A coworker who complains all day.'",
+                cards: ["A manager who shouts at everyone in a meeting.", "A coworker who complains all day long.", "Someone who sighs loudly every few minutes.", "A classmate who always says \"This won't work.\"", "A quiet person who just does their job.", "A coworker who says \"Good morning!\" to everyone.", "A friend who tells a funny story at lunch.", "A team leader who thanks everyone for their hard work.", "A classmate who brings cake for the whole class.", "A friend whose laugh makes the whole room laugh."]
             },
             {
                 category: "OB Workplace & Affect Concepts",
@@ -862,7 +896,8 @@
                 rightLabel: "EMOTIONAL INTELLIGENCE",
                 left: "Ignores How Others Feel",
                 right: "Understands Exactly How Others Feel",
-                theoryNote: "Emotional intelligence (EI): Noticing, understanding and managing feelings. Example clue: 'A friend notices you are upset before you say anything.'"
+                theoryNote: "Emotional intelligence (EI): Noticing, understanding and managing feelings. Example clue: 'A friend notices you are upset before you say anything.'",
+                cards: ["Laughing when a friend tells you their grandfather died.", "Talking about your holiday while your friend is crying.", "Not noticing all day that a coworker is upset.", "Asking \"What's wrong with you?\" in a rude way.", "Noticing a friend is quiet, but not asking why.", "Asking a friend, \"Are you OK?\"", "Giving a sad friend some space when they need it.", "Seeing your friend is nervous and saying something kind.", "Knowing your friend needs a hug before they say anything.", "Calming an angry customer because you understand exactly what they need."]
             },
             {
                 category: "OB Workplace & Affect Concepts",
@@ -870,7 +905,8 @@
                 rightLabel: "SOURCES OF MOOD",
                 left: "Terrible for Your Mood",
                 right: "Great for Your Mood",
-                theoryNote: "Sleep, exercise, stress and time with friends all change our mood. Example clue: 'Dinner with friends after a long week.'"
+                theoryNote: "Sleep, exercise, stress and time with friends all change our mood. Example clue: 'Dinner with friends after a long week.'",
+                cards: ["Sleeping 3 hours and then working a 12-hour shift.", "Being sick and alone at home for a week.", "A rainy day with no plans and too much social media.", "A long day full of stressful meetings.", "A normal workday.", "A short walk in the park at lunch time.", "Going to the gym after work.", "Dinner with friends after a long week.", "A weekend trip with your best friends.", "A sunny holiday with good sleep, exercise and friends."]
             },
             {
                 category: "Six Basic Emotions Continuum",
@@ -878,7 +914,8 @@
                 rightLabel: "BASIC EMOTION: FEAR",
                 left: "Not Scary at All",
                 right: "Extremely Scary",
-                theoryNote: "Fear is one of the six basic emotions. Example clue: 'Your phone shows 1% battery in a strange city at night.'"
+                theoryNote: "Fear is one of the six basic emotions. Example clue: 'Your phone shows 1% battery in a strange city at night.'",
+                cards: ["Watching a cartoon.", "A dog barking far away.", "A small spider on the wall.", "Speaking up in a small class.", "Going to the dentist.", "Strong shaking (turbulence) on a plane.", "Giving a speech to 500 people.", "Hearing a strange noise in your house at night.", "Getting lost alone in a forest at night.", "Your car's brakes stop working on the highway."]
             },
             {
                 category: "Six Basic Emotions Continuum",
@@ -886,7 +923,8 @@
                 rightLabel: "BASIC EMOTION: SURPRISE",
                 left: "Totally Expected",
                 right: "Totally Surprising",
-                theoryNote: "Surprise is one of the six basic emotions. Example clue: 'Your teacher gives a quiz on the first day.'"
+                theoryNote: "Surprise is one of the six basic emotions. Example clue: 'Your teacher gives a quiz on the first day.'",
+                cards: ["The sun rises in the morning.", "Your teacher gives homework.", "It rains in London.", "Your friend is a few minutes late again.", "The bus comes exactly on time.", "Your teacher ends the class early.", "You see your neighbor at an airport in another country.", "Your friends throw you a surprise party.", "You win a free car in a supermarket draw.", "Your favorite celebrity knocks on your door."]
             },
             {
                 category: "Six Basic Emotions Continuum",
@@ -894,7 +932,8 @@
                 rightLabel: "BASIC EMOTION: ANGER",
                 left: "Not Annoying at All",
                 right: "Makes You Very Angry",
-                theoryNote: "Anger is one of the six basic emotions. Example clue: 'Someone takes your parking spot.'"
+                theoryNote: "Anger is one of the six basic emotions. Example clue: 'Someone takes your parking spot.'",
+                cards: ["A friend sends you a funny meme.", "Someone walks a bit slowly in front of you.", "Your phone asks you to update again.", "Someone talks loudly on the phone on the bus.", "A coworker borrows your pen and doesn't give it back.", "Someone cuts in line in front of you.", "Someone takes your parking spot.", "A classmate takes the credit for your work.", "The airline loses your bag on holiday.", "Someone hits your new car and drives away."]
             },
             {
                 category: "OB Workplace & Affect Concepts",
@@ -902,7 +941,8 @@
                 rightLabel: "SLEEP & ENERGY",
                 left: "No Energy at All",
                 right: "Full of Energy",
-                theoryNote: "Bad sleep lowers mood and energy. Energy is usually higher in the middle of the day. Example clue: 'An 8 AM class after sleeping 4 hours.'"
+                theoryNote: "Bad sleep lowers mood and energy. Energy is usually higher in the middle of the day. Example clue: 'An 8 AM class after sleeping 4 hours.'",
+                cards: ["An 8 AM class after sleeping 3 hours.", "Getting out of bed when you have the flu.", "Right after a big lunch at 2 PM.", "Late evening after a full day of classes.", "A normal morning after an average night's sleep.", "Just after a cup of coffee.", "Late morning after a good night's sleep.", "Right after a short walk in the sun.", "Midday after 8 hours of sleep and a good breakfast.", "The first morning of a holiday after a great night's sleep."]
             },
             {
                 category: "OB Workplace & Affect Concepts",
@@ -910,7 +950,8 @@
                 rightLabel: "FELT VS. DISPLAYED",
                 left: "Hide All Your Feelings",
                 right: "Show All Your Feelings",
-                theoryNote: "Felt emotions are what you really feel. Displayed emotions are what you show. Example clue: 'Getting bad news during a job interview.'"
+                theoryNote: "Felt emotions are what you really feel. Displayed emotions are what you show. Example clue: 'Getting bad news during a job interview.'",
+                cards: ["A poker player with a winning hand.", "Getting bad news during a job interview.", "A doctor calmly giving bad news to a patient.", "Being upset at work but staying professional.", "Telling a friend you are \"a little annoyed\".", "Sighing when the teacher gives more homework.", "Rolling your eyes at a bad joke.", "Crying during a sad movie with friends.", "Shouting with joy when your team wins.", "A small child screaming in a supermarket because they want candy."]
             }
         ];
 
@@ -924,6 +965,8 @@
             round: 1,
             selectedCategory: 'ALL',
             goal: 10,
+            jokers: { A: 2, B: 2 },
+            jokerUsedThisTurn: false,
             turns: { A: 0, B: 0 },
             gameOver: false,
             currentScaleIndex: 0,
@@ -1026,6 +1069,8 @@
             gameState.scores = { A: 0, B: 0 };
             gameState.turns = { A: 0, B: 0 };
             gameState.gameOver = false;
+            gameState.jokers = { A: 2, B: 2 };
+            updateJokerUI();
             gameState.round = 0; // startNewRound() bumps this to 1
             document.getElementById('scoreA').textContent = '0';
             document.getElementById('scoreB').textContent = '0';
@@ -1041,6 +1086,8 @@
             document.getElementById('rightDimensionLabel').textContent = current.rightLabel || "RIGHT END (10)";
             document.getElementById('scaleCategoryTag').textContent = current.category;
             document.getElementById('obTheoryNoteText').textContent = current.theoryNote;
+            if (gameState.jokerUsedThisTurn) showJokerCard();
+            updateJokerUI();
         }
 
         function getFilteredScaleIndices() {
@@ -1092,8 +1139,11 @@
 
         function generateNewSecret() {
             hideNeedle();
+            gameState.jokerUsedThisTurn = false;
+            document.getElementById('jokerPanel').classList.add('hidden');
             gameState.secretTarget = Math.floor(Math.random() * 10) + 1;
             gameState.isRevealed = false;
+            updateJokerUI();
             
             // Visual resets
             document.getElementById('targetMarker').classList.add('hidden');
@@ -1221,6 +1271,7 @@
         function revealTarget() {
             if (gameState.isRevealed) return;
             gameState.isRevealed = true;
+            updateJokerUI();
             pauseTimer();
 
             const revealBtn = document.getElementById('revealBtn');
@@ -1473,6 +1524,40 @@
             celebrate(false);
         }
 
+        // ---- Joker cards ----
+        function updateJokerUI() {
+            const j = gameState.jokers;
+            document.getElementById('jokersA').textContent = `🃏 ×${j.A}`;
+            document.getElementById('jokersB').textContent = `🃏 ×${j.B}`;
+            const left = j[gameState.activeTeam];
+            const btn = document.getElementById('jokerBtn');
+            const hasCards = !!(scales[gameState.currentScaleIndex].cards);
+            btn.disabled = gameState.isRevealed || gameState.jokerUsedThisTurn || left <= 0 || !hasCards;
+            document.getElementById('jokerBtnText').textContent =
+                gameState.jokerUsedThisTurn ? 'Joker used' : (hasCards ? `Use Joker (${left} left)` : 'No joker for custom spectrum');
+        }
+
+        function showJokerCard() {
+            const cards = scales[gameState.currentScaleIndex].cards;
+            const team = gameState.activeTeam;
+            document.getElementById('jokerPanelLabel').textContent =
+                `Joker event card • ${gameState.teamNames[team]} (${gameState.jokers[team]} left)`;
+            document.getElementById('jokerPanelText').textContent =
+                cards ? cards[gameState.secretTarget - 1] : 'No joker card for this spectrum.';
+            document.getElementById('jokerPanel').classList.remove('hidden');
+        }
+
+        function useJoker() {
+            const team = gameState.activeTeam;
+            if (gameState.isRevealed || gameState.jokerUsedThisTurn || gameState.jokers[team] <= 0) return;
+            if (!scales[gameState.currentScaleIndex].cards) return;
+            gameState.jokers[team] -= 1;
+            gameState.jokerUsedThisTurn = true;
+            playSoundEffect('shuffle');
+            showJokerCard();
+            updateJokerUI();
+        }
+
         function playAgain() {
             document.getElementById('winnerModal').classList.add('hidden');
             resetScores();
@@ -1481,6 +1566,7 @@
         function setActiveTeam(team) {
             playSoundEffect('click');
             gameState.activeTeam = team;
+            updateJokerUI();
 
             const cardA = document.getElementById('teamACard');
             const cardB = document.getElementById('teamBCard');

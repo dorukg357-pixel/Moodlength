@@ -78,8 +78,8 @@
         #needle.land{animation:needleLand .45s cubic-bezier(.3,1.6,.5,1)}
         @keyframes needleLand{0%{transform:translateX(-50%) scaleY(1)}40%{transform:translateX(-50%) scaleY(1.12)}100%{transform:translateX(-50%) scaleY(1)}}
         .needle-hit{transform:scale(1.12);box-shadow:0 0 0 4px #fff,0 0 22px rgba(255,255,255,.8)!important;z-index:20}
-        #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60;display:none}
-        #bigWin{position:fixed;inset:0;z-index:61;pointer-events:none;display:none;align-items:center;justify-content:center}
+        #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70;display:none}
+        #bigWin{position:fixed;inset:0;z-index:71;pointer-events:none;display:none;align-items:center;justify-content:center}
         #bigWin span{font:900 clamp(34px,9vw,130px)/1 Inter,sans-serif;text-align:center;padding:0 12px;letter-spacing:-.03em;color:#fff;text-shadow:0 0 30px rgba(16,185,129,.9),0 6px 0 #059669,0 10px 30px rgba(0,0,0,.6);animation:bigWin 1.8s cubic-bezier(.2,1.4,.4,1) forwards}
         @keyframes bigWin{0%{transform:scale(.2) rotate(-8deg);opacity:0}25%{transform:scale(1.08) rotate(2deg);opacity:1}40%{transform:scale(1) rotate(0)}80%{opacity:1}100%{transform:scale(1.15);opacity:0}}
         @media (prefers-reduced-motion:reduce){#needle{transition:none}#bigWin span{animation:none}}
@@ -290,7 +290,14 @@
             <div class="md:col-span-4 rounded-2xl p-4 sm:p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-400">DISCUSSION TIMER</span>
-                    <span id="roundCounter" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">ROUND: 1</span>
+                    <div class="flex items-center gap-1.5">
+                        <select id="goalSelect" onchange="setGoal(this.value)" aria-label="Points needed to win" title="Points needed to win" class="text-xs font-bold pl-2 pr-6 py-1 rounded-lg bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-300/60 dark:border-amber-500/30 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <option value="7">GOAL: 7</option>
+                            <option value="10" selected>GOAL: 10</option>
+                            <option value="15">GOAL: 15</option>
+                        </select>
+                        <span id="roundCounter" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">ROUND: 1</span>
+                    </div>
                 </div>
 
                 <!-- Stopwatch Display -->
@@ -590,19 +597,27 @@
                     <li><strong class="text-slate-900 dark:text-white">Opponent Steal Call:</strong> The opposing team predicts whether the hidden target is <em>Lower</em>, <em>Exact</em>, or <em>Higher</em> than the active team's guess for +1 bonus point.</li>
                 </ol>
 
-                <div class="grid grid-cols-3 gap-2 pt-2 text-center text-xs sm:text-sm">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 text-center text-xs sm:text-sm">
                     <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
                         <div class="font-black text-emerald-600 dark:text-emerald-400 text-lg">+3 Pts</div>
-                        <div class="text-slate-600 dark:text-slate-400">Exact Match</div>
+                        <div class="text-slate-600 dark:text-slate-400">Exact match</div>
                     </div>
                     <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
                         <div class="font-black text-amber-600 dark:text-amber-400 text-lg">+1 Pt</div>
-                        <div class="text-slate-600 dark:text-slate-400">Off by 1</div>
+                        <div class="text-slate-600 dark:text-slate-400">1 or 2 away</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20">
+                        <div class="font-black text-rose-600 dark:text-rose-400 text-lg">−1 Pt</div>
+                        <div class="text-slate-600 dark:text-slate-400">3 or more away</div>
                     </div>
                     <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/20">
                         <div class="font-black text-indigo-600 dark:text-indigo-400 text-lg">+1 Pt</div>
-                        <div class="text-slate-600 dark:text-slate-400">Opponent Steal</div>
+                        <div class="text-slate-600 dark:text-slate-400">Opponent bonus call</div>
                     </div>
+                </div>
+                <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-sm">
+                    <h4 class="font-bold text-amber-700 dark:text-amber-300 mb-1">🏆 How to Win</h4>
+                    <p>The first team to reach the <strong>goal score</strong> wins (10 points by default; you can pick 7, 10 or 15 next to the round counter). To keep it fair, both teams always play the same number of turns: if the first team reaches the goal, the other team gets one last turn. If the scores are tied, play continues until one team is ahead after a full round.</p>
                 </div>
             </div>
 
@@ -722,6 +737,30 @@
     <!-- Celebration layers -->
     <canvas id="confetti" aria-hidden="true"></canvas>
     <div id="bigWin" aria-hidden="true"><span>💫 MOOD MATCH!</span></div>
+
+    <!-- WINNER MODAL -->
+    <div id="winnerModal" class="hidden fixed inset-0 z-[62] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="winnerTitle">
+        <div class="max-w-lg w-full rounded-3xl bg-slate-900 border-2 border-amber-400 p-7 sm:p-9 text-center text-white shadow-2xl animate-pop">
+            <div class="text-7xl sm:text-8xl mb-2">🏆</div>
+            <p class="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-amber-400">Game over</p>
+            <h2 id="winnerTitle" class="mt-1 text-4xl sm:text-5xl font-black leading-tight">TEAM A WINS!</h2>
+            <div class="mt-6 grid grid-cols-2 gap-3">
+                <div class="rounded-2xl p-4 bg-indigo-500/15 border border-indigo-400/40">
+                    <div id="finalNameA" class="text-xs sm:text-sm font-bold text-indigo-300 truncate">TEAM A</div>
+                    <div id="finalScoreA" class="text-4xl sm:text-5xl font-black tabular-nums">0</div>
+                </div>
+                <div class="rounded-2xl p-4 bg-rose-500/15 border border-rose-400/40">
+                    <div id="finalNameB" class="text-xs sm:text-sm font-bold text-rose-300 truncate">TEAM B</div>
+                    <div id="finalScoreB" class="text-4xl sm:text-5xl font-black tabular-nums">0</div>
+                </div>
+            </div>
+            <p id="winnerNote" class="mt-4 text-sm text-slate-400"></p>
+            <div class="mt-7 flex flex-col sm:flex-row gap-3">
+                <button onclick="playAgain()" class="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-base transition">Play Again</button>
+                <button onclick="closeModal('winnerModal')" class="flex-1 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 font-bold text-base transition">View Board</button>
+            </div>
+        </div>
+    </div>
 
     <!-- JAVASCRIPT GAME LOGIC -->
     <script>
@@ -884,6 +923,9 @@
             activeTeam: 'A',
             round: 1,
             selectedCategory: 'ALL',
+            goal: 10,
+            turns: { A: 0, B: 0 },
+            gameOver: false,
             currentScaleIndex: 0,
             secretTarget: 7,
             teamGuess: 5,
@@ -982,6 +1024,8 @@
         function resetScores() {
             playSoundEffect('click');
             gameState.scores = { A: 0, B: 0 };
+            gameState.turns = { A: 0, B: 0 };
+            gameState.gameOver = false;
             gameState.round = 0; // startNewRound() bumps this to 1
             document.getElementById('scoreA').textContent = '0';
             document.getElementById('scoreB').textContent = '0';
@@ -1076,6 +1120,10 @@
         }
 
         function nextTurnAfterResult() {
+            if (gameState.gameOver) {
+                document.getElementById('winnerModal').classList.remove('hidden');
+                return;
+            }
             const nextTeam = gameState.activeTeam === 'A' ? 'B' : 'A';
             setActiveTeam(nextTeam);
             startNewRound();
@@ -1237,13 +1285,15 @@
         }
 
         // Lightweight confetti (no library)
-        function celebrate() {
+        function celebrate(showText = true) {
             if (reduceMotion) return;
             const big = document.getElementById('bigWin');
             big.style.display = 'none';
-            void big.offsetWidth;
-            big.style.display = 'flex';
-            setTimeout(() => { big.style.display = 'none'; }, 1850);
+            if (showText) {
+                void big.offsetWidth;
+                big.style.display = 'flex';
+                setTimeout(() => { big.style.display = 'none'; }, 1850);
+            }
 
             const cv = document.getElementById('confetti');
             const ctx = cv.getContext('2d');
@@ -1328,21 +1378,19 @@
                 emoji = '💫';
                 playSoundEffect('win');
                 celebrate();
-            } else if (diff === 1) {
+            } else if (diff <= 2) {
                 earnedPoints = 1;
                 titleText = `SO CLOSE! (${activeName} +1 Point)`;
                 emoji = '🔥';
                 playSoundEffect('close');
             } else {
-                earnedPoints = 0;
-                titleText = `OFF FREQUENCY! (${activeName} 0 Points)`;
+                earnedPoints = -1;
+                titleText = `OFF FREQUENCY! (${activeName} −1 Point)`;
                 emoji = '📡';
                 playSoundEffect('miss');
             }
 
-            if (earnedPoints > 0) {
-                updateScore(activeTeam, earnedPoints, false);
-            }
+            updateScore(activeTeam, earnedPoints, false);
 
             // Opponent Steal Check
             let stealNote = '';
@@ -1365,7 +1413,7 @@
             document.getElementById('resultEmoji').textContent = emoji;
             document.getElementById('resultTitle').textContent = titleText;
             document.getElementById('resultDescription').textContent =
-                `The secret target was ${target}, and ${activeName} guessed ${guess} (Difference: ${diff}).${stealNote}`;
+                `The secret target was ${target}, and ${activeName} guessed ${guess} (Difference: ${diff}).${stealNote}${checkWinner(activeTeam, diff === 0)}`;
             document.getElementById('resultBanner').classList.remove('hidden');
         }
 
@@ -1380,8 +1428,54 @@
 
         function updateScore(team, delta, withSound = true) {
             if (withSound) playSoundEffect('click');
-            gameState.scores[team] = Math.max(0, gameState.scores[team] + delta);
+            gameState.scores[team] = gameState.scores[team] + delta;
             document.getElementById(`score${team}`).textContent = gameState.scores[team];
+        }
+
+        // ---- Goal & winner ----
+        function setGoal(v) {
+            gameState.goal = parseInt(v, 10) || 10;
+            playSoundEffect('click');
+        }
+
+        // Called once per finished turn. Returns a note for the result banner.
+        function checkWinner(playedTeam, wasMatch) {
+            gameState.turns[playedTeam] += 1;
+            const { A, B } = gameState.scores;
+            const goal = gameState.goal;
+            if (A < goal && B < goal) return '';
+
+            const names = gameState.teamNames;
+            if (gameState.turns.A !== gameState.turns.B) {
+                const other = gameState.turns.A < gameState.turns.B ? 'A' : 'B';
+                return ` • 🏁 Goal reached! LAST CHANCE: ${names[other]} gets one final turn.`;
+            }
+            if (A === B) {
+                return ` • ⚖️ Tied at ${A}! Sudden death: play one more round.`;
+            }
+            const winner = A > B ? 'A' : 'B';
+            gameState.gameOver = true;
+            setTimeout(() => showWinner(winner), wasMatch ? 2000 : 900);
+            return ` • 🏆 ${names[winner]} wins the game!`;
+        }
+
+        function showWinner(team) {
+            const names = gameState.teamNames;
+            document.getElementById('winnerTitle').textContent = `${names[team]} WINS!`;
+            document.getElementById('finalNameA').textContent = names.A;
+            document.getElementById('finalNameB').textContent = names.B;
+            document.getElementById('finalScoreA').textContent = gameState.scores.A;
+            document.getElementById('finalScoreB').textContent = gameState.scores.B;
+            document.getElementById('winnerNote').textContent =
+                `Goal: ${gameState.goal} points • ${gameState.turns.A + gameState.turns.B} turns played`;
+            document.getElementById('winnerModal').classList.remove('hidden');
+            playSoundEffect('win');
+            celebrate(false);
+        }
+
+        function playAgain() {
+            document.getElementById('winnerModal').classList.add('hidden');
+            resetScores();
         }
 
         function setActiveTeam(team) {

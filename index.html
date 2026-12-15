@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moodlength | OB Chapter 4: Emotions & Moods</title>
+    <meta name="claude:search" content="A two-team classroom guessing game about emotions and moods from Organizational Behavior Chapter 4. A clue giver secretly sees a number from 1 to 10 on a mood spectrum, describes a matching situation, and the team guesses the spot on a colorful scale. Includes a title screen, scoreboard, discussion timer, opponent steal bonus and chapter reference notes, similar to Wavelength.">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-fast': 'pulse 1.2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'pop': 'pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        pop: {
+                            '0%': { transform: 'scale(0.8)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Spectrum & Animation Styles */
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .spectrum-gradient {
+            background: linear-gradient(90deg, 
+                #3b82f6 0%, 
+                #06b6d4 22%, 
+                #10b981 45%, 
+                #eab308 68%, 
+                #f97316 85%, 
+                #ef4444 100%
+            );
+        }
+        .glass-card {
+            backdrop-filter: blur(12px);
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+    <!-- ===================================================================== -->
+    <!-- 0. TITLE / START SCREEN (SPLASH OVERLAY)                              -->
+    <!-- ===================================================================== -->
+    <section id="titleScreen" class="fixed inset-0 z-50 bg-slate-950 text-white flex flex-col items-center justify-center p-4 sm:p-8 overflow-y-auto">
+        <!-- Decorative Ambient Background Glows -->
+        <div class="pointer-events-none fixed inset-0 overflow-hidden">
+            <div class="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-indigo-600/20 blur-3xl"></div>
+            <div class="absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-violet-600/20 blur-3xl"></div>
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[36rem] h-[36rem] rounded-full bg-cyan-500/10 blur-3xl"></div>
+        </div>
+
+        <div class="relative z-10 max-w-3xl w-full flex flex-col items-center text-center my-auto py-6 animate-pop">
+            <!-- Academic Course Badge -->
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 text-xs sm:text-sm font-bold tracking-wide mb-5 shadow-sm">
+                <i data-lucide="graduation-cap" class="w-4 h-4 text-indigo-400"></i>
+                <span>Organizational Behavior • Chapter 4: Emotions & Moods</span>
+            </div>
+
+            <!-- Icon & Main Title -->
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-gradient-to-tr from-indigo-600 via-violet-600 to-cyan-500 flex items-center justify-center text-white shadow-2xl shadow-indigo-500/40 mb-5 animate-float">
+                <i data-lucide="activity" class="w-9 h-9 sm:w-11 sm:h-11"></i>
+            </div>
+
+            <h1 class="text-5xl sm:text-7xl font-black tracking-tight bg-gradient-to-r from-white via-indigo-200 to-cyan-300 bg-clip-text text-transparent drop-shadow-sm">
+                Moodlength
+            </h1>
+
+            <!-- Subtitle directly underneath title -->
+            <p class="mt-2.5 text-lg sm:text-2xl font-extrabold tracking-widest uppercase text-amber-400">
+                Term Paper Group 1
+            </p>
+
+            <!-- Credits Card (Prepared by + Exact Student List) -->
+            <div class="mt-7 w-full max-w-2xl rounded-3xl bg-white/5 border border-white/10 glass-card p-5 sm:p-7 shadow-2xl">
+                <div class="text-xs sm:text-sm font-bold uppercase tracking-widest text-slate-400 mb-4 flex items-center justify-center gap-2">
+                    <span class="w-6 h-px bg-slate-700"></span>
+                    <span>Prepared by:</span>
+                    <span class="w-6 h-px bg-slate-700"></span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+                    <!-- Student 1 -->
+                    <div class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-indigo-500/50 transition">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-400 shrink-0"></span>
+                            <span class="font-bold text-sm sm:text-base text-white truncate">Buğra Demirci</span>
+                        </div>
+                        <span class="font-mono text-xs sm:text-sm font-semibold text-indigo-300 bg-indigo-950/80 px-2.5 py-1 rounded-lg border border-indigo-800/60 shrink-0">
+                            2023421084
+                        </span>
+                    </div>
+
+                    <!-- Student 2 -->
+                    <div class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-violet-500/50 transition">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full bg-violet-400 shrink-0"></span>
+                            <span class="font-bold text-sm sm:text-base text-white truncate">Arda Özkan</span>
+                        </div>
+                        <span class="font-mono text-xs sm:text-sm font-semibold text-violet-300 bg-violet-950/80 px-2.5 py-1 rounded-lg border border-violet-800/60 shrink-0">
+                            2024421070
+                        </span>
+                    </div>
+
+                    <!-- Student 3 -->
+                    <div class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-cyan-500/50 transition">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0"></span>
+                            <span class="font-bold text-sm sm:text-base text-white truncate">Arda Karagül</span>
+                        </div>
+                        <span class="font-mono text-xs sm:text-sm font-semibold text-cyan-300 bg-cyan-950/80 px-2.5 py-1 rounded-lg border border-cyan-800/60 shrink-0">
+                            2024421036
+                        </span>
+                    </div>
+
+                    <!-- Student 4 -->
+                    <div class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-emerald-500/50 transition">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+                            <span class="font-bold text-sm sm:text-base text-white truncate">Mehmet Doruk Güzelçiftçi</span>
+                        </div>
+                        <span class="font-mono text-xs sm:text-sm font-semibold text-emerald-300 bg-emerald-950/80 px-2.5 py-1 rounded-lg border border-emerald-800/60 shrink-0">
+                            2024421032
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-8 flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
+                <button onclick="enterGame()" class="w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-600 hover:from-indigo-500 hover:to-violet-500 text-white font-black text-lg tracking-wide shadow-2xl shadow-indigo-600/40 flex items-center justify-center gap-3 transition transform hover:scale-105 active:scale-95">
+                    <i data-lucide="play" class="w-6 h-6 fill-current"></i>
+                    <span>START GAME</span>
+                </button>
+                <button onclick="openModal('obReferenceModal')" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-200 font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition">
+                    <i data-lucide="book-marked" class="w-5 h-5 text-amber-400"></i>
+                    <span>Chapter 4 Theory</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- TOP BAR (HEADER) -->
+    <header class="w-full border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 glass-card sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
+            <!-- Logo & Title -->
+            <div class="flex items-center gap-3">
+                <button onclick="showTitleScreen()" class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30 hover:scale-105 transition" title="Return to Title Screen">
+                    <i data-lucide="activity" class="w-6 h-6 sm:w-7 sm:h-7"></i>
+                </button>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 to-violet-500 dark:from-indigo-400 dark:to-violet-300 bg-clip-text text-transparent">
+                            MOODLENGTH
+                        </h1>
+                        <span class="hidden md:inline-block px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] font-extrabold uppercase tracking-wider">
+                            Group 1
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 hidden sm:block font-medium">
+                        OB Ch. 4: Emotions, Moods & Affect Spectrum
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Control Buttons -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5">
+                <!-- Title Screen Button -->
+                <button onclick="showTitleScreen()" class="flex items-center gap-1.5 px-2.5 py-2 sm:px-3.5 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm transition" title="Back to Title Screen">
+                    <i data-lucide="home" class="w-4 h-4"></i>
+                    <span class="hidden lg:inline">Title</span>
+                </button>
+
+                <!-- OB Chapter 4 Reference Button -->
+                <button onclick="openModal('obReferenceModal')" class="flex items-center gap-1.5 px-2.5 py-2 sm:px-3.5 sm:py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-900/50 text-amber-700 dark:text-amber-300 font-semibold text-xs sm:text-sm border border-amber-200 dark:border-amber-800/60 transition">
+                    <i data-lucide="book-marked" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Ch. 4 Slides</span>
+                </button>
+
+                <!-- How to Play Button -->
+                <button onclick="openModal('rulesModal')" class="flex items-center gap-1.5 px-2.5 py-2 sm:px-3.5 sm:py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 font-semibold text-xs sm:text-sm border border-indigo-200 dark:border-indigo-800/60 transition">
+                    <i data-lucide="help-circle" class="w-4 h-4"></i>
+                    <span>Rules</span>
+                </button>
+
+                <!-- Add Custom Spectrum Button -->
+                <button onclick="openModal('customScaleModal')" class="flex items-center gap-1.5 px-2.5 py-2 sm:px-3.5 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm transition" title="Add custom OB mood spectrum">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span class="hidden xl:inline">Add Spectrum</span>
+                </button>
+
+                <!-- Reset Scores -->
+                <button onclick="resetScores()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Reset Scores">
+                    <i data-lucide="refresh-cw" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                </button>
+
+                <!-- Sound Toggle -->
+                <button id="soundToggleBtn" onclick="toggleSound()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Sound Effects">
+                    <i id="soundIcon" data-lucide="volume-2" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                </button>
+
+                <!-- Theme Toggle -->
+                <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Light / Dark Theme">
+                    <i id="themeIcon" data-lucide="sun" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col gap-5 sm:gap-6">
+
+        <!-- 1. SCOREBOARD & TURN MANAGEMENT -->
+        <section class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+            
+            <!-- TEAM A -->
+            <div id="teamACard" onclick="setActiveTeam('A')" class="md:col-span-4 cursor-pointer rounded-2xl p-4 sm:p-5 bg-white dark:bg-slate-900 border-2 border-indigo-500 shadow-lg shadow-indigo-500/10 transition-all relative overflow-hidden">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 flex-1 min-w-0" onclick="event.stopPropagation()">
+                        <span class="w-3.5 h-3.5 rounded-full bg-indigo-500 shrink-0"></span>
+                        <input id="teamANameInput" type="text" value="TEAM A" aria-label="Team A Name" onchange="updateTeamName('A', this.value)" class="w-full bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800/70 focus:bg-slate-100 dark:focus:bg-slate-800 rounded-lg px-1.5 py-0.5 text-lg sm:text-xl font-extrabold tracking-wide text-indigo-600 dark:text-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                    </div>
+                    <span id="teamABadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-sm shrink-0">
+                        ACTIVE TURN
+                    </span>
+                </div>
+                <div class="flex items-end justify-between mt-3">
+                    <div id="scoreA" class="text-4xl sm:text-5xl font-black tabular-nums">0</div>
+                    <div class="flex items-center gap-1.5" onclick="event.stopPropagation()">
+                        <button onclick="updateScore('A', -1)" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold text-slate-600 dark:text-slate-300 transition">-1</button>
+                        <button onclick="updateScore('A', 1)" class="px-3 h-9 rounded-xl bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-900/50 dark:hover:bg-indigo-800 font-bold text-indigo-700 dark:text-indigo-300 transition">+1</button>
+                        <button onclick="updateScore('A', 3)" class="px-3 h-9 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-white shadow transition">+3</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CENTER CONTROL HUB (ROUND & TIMER) -->
+            <div class="md:col-span-4 rounded-2xl p-4 sm:p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">DISCUSSION TIMER</span>
+                    <span id="roundCounter" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">ROUND: 1</span>
+                </div>
+
+                <!-- Stopwatch Display -->
+                <div class="my-2 flex items-center justify-between gap-3">
+                    <div id="timerDisplay" class="text-4xl sm:text-5xl font-black tabular-nums tracking-tight text-slate-800 dark:text-white">
+                        01:00
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button id="timerToggleBtn" onclick="toggleTimer()" class="p-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition" title="Start / Pause">
+                            <i id="timerPlayIcon" data-lucide="play" class="w-5 h-5"></i>
+                        </button>
+                        <button onclick="resetTimer()" class="p-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition" title="Reset">
+                            <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button onclick="startNewRound()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold text-sm shadow-md shadow-indigo-500/20 flex items-center justify-center gap-2 transition transform active:scale-[0.98]">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>NEW ROUND & TARGET</span>
+                </button>
+            </div>
+
+            <!-- TEAM B -->
+            <div id="teamBCard" onclick="setActiveTeam('B')" class="md:col-span-4 cursor-pointer rounded-2xl p-4 sm:p-5 bg-white dark:bg-slate-900 border-2 border-transparent opacity-80 hover:opacity-100 transition-all relative overflow-hidden">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 flex-1 min-w-0" onclick="event.stopPropagation()">
+                        <span class="w-3.5 h-3.5 rounded-full bg-rose-500 shrink-0"></span>
+                        <input id="teamBNameInput" type="text" value="TEAM B" aria-label="Team B Name" onchange="updateTeamName('B', this.value)" class="w-full bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800/70 focus:bg-slate-100 dark:focus:bg-slate-800 rounded-lg px-1.5 py-0.5 text-lg sm:text-xl font-extrabold tracking-wide text-rose-600 dark:text-rose-400 focus:outline-none focus:ring-2 focus:ring-rose-500 transition">
+                    </div>
+                    <span id="teamBBadge" class="hidden px-2.5 py-1 rounded-full text-xs font-bold bg-rose-600 text-white shadow-sm shrink-0">
+                        ACTIVE TURN
+                    </span>
+                </div>
+                <div class="flex items-end justify-between mt-3">
+                    <div id="scoreB" class="text-4xl sm:text-5xl font-black tabular-nums">0</div>
+                    <div class="flex items-center gap-1.5" onclick="event.stopPropagation()">
+                        <button onclick="updateScore('B', -1)" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold text-slate-600 dark:text-slate-300 transition">-1</button>
+                        <button onclick="updateScore('B', 1)" class="px-3 h-9 rounded-xl bg-rose-100 hover:bg-rose-200 dark:bg-rose-900/50 dark:hover:bg-rose-800 font-bold text-rose-700 dark:text-rose-300 transition">+1</button>
+                        <button onclick="updateScore('B', 3)" class="px-3 h-9 rounded-xl bg-rose-600 hover:bg-rose-500 font-bold text-white shadow transition">+3</button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- 2. MOOD SPECTRUM CARD & SECRET TARGET MECHANIC -->
+        <section class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-5 sm:p-8 flex flex-col gap-6">
+            
+            <!-- Top Bar: Category Filter, Spectrum Selector & Secret Target Reveal Button -->
+            <div class="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+                
+                <!-- Category Filter & Shuffle -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="drawRandomScale()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-md shadow-amber-500/20 transition transform active:scale-95">
+                        <i data-lucide="shuffle" class="w-4 h-4"></i>
+                        <span>New Card</span>
+                    </button>
+
+                    <!-- OB Framework Category Filter -->
+                    <select id="categoryFilter" onchange="onCategoryChange()" aria-label="Filter by OB Chapter 4 Framework" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="ALL">All Chapter 4 Frameworks</option>
+                        <option value="Exhibit 4-2: Structure of Mood">Exhibit 4-2: Structure of Mood</option>
+                        <option value="Six Basic Emotions Continuum">Six Basic Emotions Continuum</option>
+                        <option value="OB Workplace & Affect Concepts">OB Workplace & Affect Concepts</option>
+                    </select>
+
+                    <span id="scaleCategoryTag" class="text-xs font-extrabold px-3 py-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">
+                        Exhibit 4-2: Structure of Mood
+                    </span>
+                </div>
+
+                <!-- SECRET TARGET REVEAL (SMARTBOARD SAFE) -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <div id="secretStatusPill" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                        <i data-lucide="lock" class="w-4 h-4 text-amber-500"></i>
+                        <span>Secret Target Locked</span>
+                    </div>
+
+                    <!-- 4-Second Quick Peek -->
+                    <button id="peekSecretBtn" onclick="peekSecretNumber()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-950 font-bold text-sm shadow transition">
+                        <i data-lucide="eye" class="w-4 h-4"></i>
+                        <span>Show Secret Target (4s)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- OPPOSING MOOD / EMOTION ENDS (1 vs 10) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-stretch">
+                <!-- LEFT END (1) -->
+                <div class="rounded-2xl p-5 sm:p-6 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 dark:from-blue-500/20 dark:to-cyan-500/10 border-2 border-blue-500/30 flex items-center gap-4">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-blue-600 text-white font-black text-2xl sm:text-3xl flex items-center justify-center shrink-0 shadow-lg shadow-blue-500/30">
+                        1
+                    </div>
+                    <div>
+                        <span id="leftDimensionLabel" class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 block mb-0.5">LOW NEGATIVE AFFECT (EXHIBIT 4-2)</span>
+                        <h3 id="leftMoodText" class="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 dark:text-white leading-tight">
+                            Serene & Calm
+                        </h3>
+                    </div>
+                </div>
+
+                <!-- RIGHT END (10) -->
+                <div class="rounded-2xl p-5 sm:p-6 bg-gradient-to-br from-orange-500/10 to-red-500/10 dark:from-orange-500/20 dark:to-red-500/10 border-2 border-red-500/30 flex items-center justify-between gap-4 text-right">
+                    <div class="flex-1">
+                        <span id="rightDimensionLabel" class="text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400 block mb-0.5">HIGH NEGATIVE AFFECT (EXHIBIT 4-2)</span>
+                        <h3 id="rightMoodText" class="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 dark:text-white leading-tight">
+                            Tense & Stressed
+                        </h3>
+                    </div>
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-red-600 text-white font-black text-2xl sm:text-3xl flex items-center justify-center shrink-0 shadow-lg shadow-red-500/30">
+                        10
+                    </div>
+                </div>
+            </div>
+
+            <!-- INTERACTIVE 1 - 10 FREQUENCY SPECTRUM BAR -->
+            <div class="mt-2">
+                <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 mb-3">
+                    <span>Select Team Guess (Click a Number from 1 to 10):</span>
+                    <span id="selectedGuessLabel" class="text-indigo-600 dark:text-indigo-400 font-extrabold">Selected Guess: 5</span>
+                </div>
+
+                <!-- 10-Segment Colorful Scale -->
+                <div class="relative pt-10 pb-8">
+                    <!-- Target Marker (Visible upon reveal) -->
+                    <div id="targetMarker" class="hidden absolute top-0 -translate-x-1/2 flex-col items-center z-20 transition-all duration-500" style="left: 50%;">
+                        <div class="px-3 py-1 rounded-full bg-emerald-500 text-slate-950 font-black text-xs sm:text-sm shadow-lg whitespace-nowrap animate-bounce">
+                            TARGET: <span id="targetMarkerValue">7</span>
+                        </div>
+                        <div class="w-1 h-4 bg-emerald-500"></div>
+                    </div>
+
+                    <!-- 1-10 Button Grid -->
+                    <div id="spectrumButtons" class="grid grid-cols-10 gap-1.5 sm:gap-2.5 p-2 rounded-2xl spectrum-gradient shadow-inner">
+                        <!-- Populated via JS -->
+                    </div>
+
+                    <!-- Team Guess Marker (Bottom) -->
+                    <div id="guessMarker" class="absolute bottom-0 -translate-x-1/2 flex flex-col items-center z-10 transition-all duration-300" style="left: 45%;">
+                        <div class="w-1 h-3 bg-slate-900 dark:bg-white"></div>
+                        <div class="px-2.5 py-0.5 rounded-md bg-slate-900 dark:bg-white text-white dark:text-slate-950 font-extrabold text-xs shadow">
+                            GUESS: <span id="guessMarkerValue">5</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OPPONENT STEAL MECHANIC & REVEAL RESULT BUTTON -->
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4">
+                
+                <!-- Opponent Team Bonus Steal -->
+                <div class="flex flex-wrap items-center gap-2 bg-slate-100 dark:bg-slate-800/80 p-2 rounded-2xl w-full md:w-auto justify-center">
+                    <span class="text-xs font-bold text-slate-600 dark:text-slate-300 px-2">
+                        Opponent Bonus (+1 Pt):
+                    </span>
+                    <button id="stealNoneBtn" onclick="setOpponentSteal('none')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition">
+                        Pass
+                    </button>
+                    <button id="stealLowerBtn" onclick="setOpponentSteal('lower')" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/60 transition flex items-center gap-1">
+                        <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-blue-500"></i>
+                        Lower
+                    </button>
+                    <button id="stealExactBtn" onclick="setOpponentSteal('exact')" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/60 transition flex items-center gap-1">
+                        <i data-lucide="target" class="w-3.5 h-3.5 text-emerald-500"></i>
+                        Exact
+                    </button>
+                    <button id="stealHigherBtn" onclick="setOpponentSteal('higher')" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/60 transition flex items-center gap-1">
+                        Higher
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-red-500"></i>
+                    </button>
+                </div>
+
+                <!-- REVEAL RESULT BUTTON -->
+                <button id="revealBtn" onclick="revealTarget()" class="w-full md:w-auto px-8 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-base sm:text-lg tracking-wide shadow-xl shadow-emerald-600/25 flex items-center justify-center gap-2.5 transition transform active:scale-95">
+                    <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+                    <span>REVEAL RESULT!</span>
+                </button>
+            </div>
+
+            <!-- ROUND RESULT BANNER (VISIBLE UPON REVEAL) -->
+            <div id="resultBanner" class="hidden rounded-2xl p-5 bg-gradient-to-r from-emerald-500/15 via-teal-500/15 to-indigo-500/15 border border-emerald-500/30 animate-pop space-y-4">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-4 text-center sm:text-left">
+                        <div id="resultEmoji" class="text-4xl">🎯</div>
+                        <div>
+                            <h4 id="resultTitle" class="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
+                                BULLSEYE! (+3 Points)
+                            </h4>
+                            <p id="resultDescription" class="text-sm text-slate-600 dark:text-slate-300 font-medium mt-0.5">
+                                The secret target was 7, and your team guessed 7!
+                            </p>
+                        </div>
+                    </div>
+                    <button onclick="nextTurnAfterResult()" class="px-5 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 font-bold text-sm hover:opacity-90 transition shrink-0 flex items-center gap-2">
+                        <span>Next Turn</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- OB CHAPTER 4 THEORETICAL INSIGHT & CLASS DISCUSSION PROMPT -->
+                <div class="p-4 rounded-xl bg-white/80 dark:bg-slate-950/70 border border-indigo-500/20 flex items-start gap-3">
+                    <div class="p-2 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5">
+                        <i data-lucide="lightbulb" class="w-5 h-5"></i>
+                    </div>
+                    <div class="text-xs sm:text-sm">
+                        <span class="font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 block mb-0.5">
+                            OB Chapter 4 Connection & Class Discussion
+                        </span>
+                        <p id="obTheoryNoteText" class="text-slate-700 dark:text-slate-300 font-medium leading-relaxed">
+                            Emotions are brief, intense reactions to a specific event, whereas moods last longer without a clear stimulus.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="text-center text-xs text-slate-500 dark:text-slate-500 py-2">
+            <strong>Moodlength</strong> • Organizational Behavior Ch. 4 (Robbins & Judge) • Term Paper Group 1
+        </footer>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODALS (SECRET TARGET PEEK, HOW TO PLAY, OB CH.4 REFERENCE, CUSTOM)   -->
+    <!-- ===================================================================== -->
+    <!-- MODALS (SECRET TARGET PEEK, HOW TO PLAY, ADD CUSTOM SPECTRUM)         -->
+    <!-- ===================================================================== -->
+
+    <!-- 1. SECRET TARGET OVERLAY MODAL (4-SECOND COUNTDOWN) -->
+    <div id="secretOverlayModal" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-4">
+        <div class="max-w-md w-full rounded-3xl bg-slate-900 border-2 border-indigo-500 p-8 text-center shadow-2xl animate-pop">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-400 text-xs font-extrabold uppercase tracking-wider mb-4">
+                <i data-lucide="eye-off" class="w-4 h-4"></i>
+                <span>CLUE GIVER EYES ONLY!</span>
+            </div>
+            <p class="text-slate-300 text-sm font-medium mb-2">
+                Think of an everyday <strong>situation / scenario</strong> that matches this number:
+            </p>
+            
+            <!-- Giant Secret Number -->
+            <div id="modalSecretNumber" class="text-8xl sm:text-9xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white to-indigo-300 my-4 tabular-nums">
+                8
+            </div>
+
+            <div class="text-xs sm:text-sm font-semibold text-slate-400 bg-slate-800/80 rounded-xl p-3 mb-6">
+                <span class="text-blue-400 font-bold">1:</span> <span id="modalLeftHint">Peaceful</span>
+                <span class="mx-2 text-slate-600">◄───►</span>
+                <span class="text-red-400 font-bold">10:</span> <span id="modalRightHint">Panic</span>
+            </div>
+
+            <!-- Auto-Hide Countdown -->
+            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden mb-3">
+                <div id="peekProgressBar" class="bg-indigo-500 h-full transition-all duration-100" style="width: 100%;"></div>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-400">
+                <span>Auto-hiding in: <strong id="peekCountdownText" class="text-white">4.0s</strong></span>
+                <button onclick="closeSecretModal()" class="text-indigo-400 hover:text-indigo-300 font-bold underline">
+                    Hide Now
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. HOW TO PLAY MODAL -->
+    <div id="rulesModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="max-w-2xl w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-2xl my-8 animate-pop">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
+                        <i data-lucide="book-open" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-black text-slate-900 dark:text-white">Moodlength — How to Play</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">OB Chapter 4: Emotions & Moods Classroom Game</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('rulesModal')" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 my-5 text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+                <div class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/50">
+                    <h4 class="font-bold text-indigo-700 dark:text-indigo-300 mb-1">🎯 Objective</h4>
+                    <p class="text-sm">Using a real-life or workplace <strong>situational clue</strong>, teams evaluate emotional intensity and mood dimensions from Robbins & Judge Chapter 4 to pinpoint the secret target (1–10).</p>
+                </div>
+
+                <ol class="space-y-3 list-decimal list-inside font-medium">
+                    <li><strong class="text-slate-900 dark:text-white">Select a Clue Giver:</strong> One student from the active team becomes the <em>Clue Giver</em>. Everyone else closes their eyes while the Clue Giver clicks <strong>"Show Secret Target (4s)"</strong>.</li>
+                    <li><strong class="text-slate-900 dark:text-white">Give a Situational / Workplace Clue:</strong> Describe a specific event (triggering an <em>emotion</em>) or general state (creating a <em>mood</em>) that matches that exact 1–10 intensity. (No numbers or direct synonyms allowed!)</li>
+                    <li><strong class="text-slate-900 dark:text-white">Team Debate & Lock-In:</strong> The active team discusses the affect intensity and clicks a number from 1 to 10 on the spectrum bar.</li>
+                    <li><strong class="text-slate-900 dark:text-white">Opponent Steal Call:</strong> The opposing team predicts whether the hidden target is <em>Lower</em>, <em>Exact</em>, or <em>Higher</em> than the active team's guess for +1 bonus point.</li>
+                </ol>
+
+                <div class="grid grid-cols-3 gap-2 pt-2 text-center text-xs sm:text-sm">
+                    <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                        <div class="font-black text-emerald-600 dark:text-emerald-400 text-lg">+3 Pts</div>
+                        <div class="text-slate-600 dark:text-slate-400">Exact Match</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
+                        <div class="font-black text-amber-600 dark:text-amber-400 text-lg">+1 Pt</div>
+                        <div class="text-slate-600 dark:text-slate-400">Off by 1</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/20">
+                        <div class="font-black text-indigo-600 dark:text-indigo-400 text-lg">+1 Pt</div>
+                        <div class="text-slate-600 dark:text-slate-400">Opponent Steal</div>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="closeModal('rulesModal')" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition">
+                Got It, Back to Game!
+            </button>
+        </div>
+    </div>
+
+    <!-- 3. OB CHAPTER 4 THEORY REFERENCE MODAL (ROBBINS & JUDGE SLIDES) -->
+    <div id="obReferenceModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="max-w-3xl w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-2xl my-8 animate-pop">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center">
+                        <i data-lucide="book-marked" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-black text-slate-900 dark:text-white">OB Chapter 4: Emotions & Moods Reference</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Robbins & Judge (15th Ed.) — Key Exhibits & Concepts</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('obReferenceModal')" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 my-5 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                <!-- Exhibit 4-1 Comparison -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60">
+                        <h4 class="font-black text-indigo-700 dark:text-indigo-300 text-sm mb-1.5">⚡ Emotions (Exhibit 4-1)</h4>
+                        <ul class="space-y-1 list-disc list-inside">
+                            <li>Caused by a <strong>specific event</strong></li>
+                            <li>Very brief duration (seconds or minutes)</li>
+                            <li>Specific & numerous (Anger, Fear, Sadness, Happiness, Disgust, Surprise)</li>
+                            <li>Distinct facial expressions & action-oriented</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60">
+                        <h4 class="font-black text-emerald-700 dark:text-emerald-300 text-sm mb-1.5">🌊 Moods (Exhibit 4-1)</h4>
+                        <ul class="space-y-1 list-disc list-inside">
+                            <li>Cause is often <strong>general and unclear</strong></li>
+                            <li>Lasts longer than emotions (hours or days)</li>
+                            <li>Two main dimensions: <strong>Positive Affect</strong> & <strong>Negative Affect</strong></li>
+                            <li>Cognitive in nature; lacks distinct expressions</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Exhibit 4-2 Structure of Mood -->
+                <div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                    <h4 class="font-black text-slate-900 dark:text-white text-sm mb-2">🧭 Exhibit 4-2: The Structure of Mood (Circumplex Model)</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                        <div class="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20">
+                            <div class="font-extrabold text-rose-600 dark:text-rose-400">High Negative Affect</div>
+                            <p class="mt-1 text-slate-600 dark:text-slate-300">Tense, Nervous, Stressed, Upset</p>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20">
+                            <div class="font-extrabold text-amber-600 dark:text-amber-400">High Positive Affect</div>
+                            <p class="mt-1 text-slate-600 dark:text-slate-300">Alert, Excited, Elated, Happy</p>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-500/10 border border-slate-500/20">
+                            <div class="font-extrabold text-slate-600 dark:text-slate-300">Low Positive Affect</div>
+                            <p class="mt-1 text-slate-600 dark:text-slate-400">Sad, Depressed, Bored, Fatigued</p>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20">
+                            <div class="font-extrabold text-cyan-600 dark:text-cyan-400">Low Negative Affect</div>
+                            <p class="mt-1 text-slate-600 dark:text-slate-300">Content, Serene, Relaxed, Calm</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Continuum & Workplace Concepts -->
+                <div class="p-4 rounded-2xl bg-violet-50 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800/50">
+                    <h4 class="font-black text-violet-700 dark:text-violet-300 text-sm mb-1">🔄 Basic Emotions Continuum & Workplace Dynamics</h4>
+                    <p class="text-xs leading-relaxed">
+                        <strong>Emotion Continuum:</strong> Happiness ↔ Surprise ↔ Fear ↔ Sadness ↔ Anger ↔ Disgust.<br>
+                        <strong>Workplace Concepts:</strong> <em>Emotional Labor</em> (Surface Acting vs. Deep Acting), <em>Emotional Dissonance</em>, <em>Emotional Contagion</em>, <em>Monday Syndrome</em>, and <em>Duchenne vs. Non-Duchenne Smiles</em>.
+                    </p>
+                </div>
+            </div>
+
+            <button onclick="closeModal('obReferenceModal')" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition">
+                Close Reference
+            </button>
+        </div>
+    </div>
+
+    <!-- 4. ADD CUSTOM SPECTRUM MODAL -->
+    <div id="customScaleModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="max-w-md w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl animate-pop">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                <h3 class="text-lg font-black text-slate-900 dark:text-white">Add Custom OB Spectrum</h3>
+                <button onclick="closeModal('customScaleModal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="addCustomScale(event)" class="space-y-4 mt-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-blue-600 dark:text-blue-400 mb-1">1-Point End (Left Pole)</label>
+                    <input id="customLeftInput" type="text" required placeholder="e.g., Surface Acting (Fake Smile)" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-red-600 dark:text-red-400 mb-1">10-Point End (Right Pole)</label>
+                    <input id="customRightInput" type="text" required placeholder="e.g., Deep Acting (Genuine Empathy)" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeModal('customScaleModal')" class="flex-1 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">Cancel</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm">Add & Use</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT GAME LOGIC -->
+    <script>
+        // =========================================================================
+        // 1. OB CHAPTER 4 SPECTRUMS (ROBBINS & JUDGE - EMOTIONS & MOODS)
+        // =========================================================================
+        const scales = [
+            // --- EXHIBIT 4-2: THE STRUCTURE OF MOOD ---
+            {
+                category: "Exhibit 4-2: Structure of Mood",
+                leftLabel: "LOW NEGATIVE AFFECT",
+                rightLabel: "HIGH NEGATIVE AFFECT",
+                left: "Serene & Calm",
+                right: "Tense & Stressed",
+                theoryNote: "Exhibit 4-2 (Circumplex Model): Calm and serene represent Low Negative Affect, while tense, nervous, and stressed represent High Negative Affect."
+            },
+            {
+                category: "Exhibit 4-2: Structure of Mood",
+                leftLabel: "LOW POSITIVE AFFECT",
+                rightLabel: "HIGH POSITIVE AFFECT",
+                left: "Bored & Fatigued",
+                right: "Excited & Elated",
+                theoryNote: "Exhibit 4-2 (Circumplex Model): Positive Affect is a mood dimension consisting of positive emotions such as excitement and elation at the high end, and boredom/fatigue at the low end."
+            },
+            {
+                category: "Exhibit 4-2: Structure of Mood",
+                leftLabel: "LOW POSITIVE AFFECT",
+                rightLabel: "LOW NEGATIVE AFFECT",
+                left: "Sad & Depressed",
+                right: "Content & Relaxed",
+                theoryNote: "Exhibit 4-2: Notice how 'Sad/Depressed' reflects Low Positive Affect (low energy/engagement), whereas 'Content/Relaxed' reflects Low Negative Affect (peaceful stability)."
+            },
+            {
+                category: "Exhibit 4-2: Structure of Mood",
+                leftLabel: "LOW NEGATIVE AFFECT",
+                rightLabel: "HIGH POSITIVE AFFECT",
+                left: "Calm & Unbothered",
+                right: "Alert & Hyper-Focused",
+                theoryNote: "Exhibit 4-2: Being 'Alert' sits at the top of High Positive Affect—essential for quick workplace problem-solving compared to a passive 'Calm' state."
+            },
+            {
+                category: "Exhibit 4-2: Structure of Mood",
+                leftLabel: "LOW NEGATIVE AFFECT",
+                rightLabel: "HIGH NEGATIVE AFFECT",
+                left: "Relaxed & Easygoing",
+                right: "Nervous & Upset",
+                theoryNote: "Exhibit 4-2: High Negative Affect states like nervousness and upset often spill over into workplace decision-making even without a clear single trigger."
+            },
+
+            // --- SIX BASIC EMOTIONS CONTINUUM (SLIDE 4-5 & 4-6) ---
+            {
+                category: "Six Basic Emotions Continuum",
+                leftLabel: "BASIC EMOTION: HAPPINESS",
+                rightLabel: "BASIC EMOTION: SURPRISE",
+                left: "Pure Happiness",
+                right: "Complete Surprise",
+                theoryNote: "Slide 4-6 (Emotion Continuum): Emotions transition along a continuum. A sudden event can shift someone instantly from Happiness into Surprise (lasting only seconds)."
+            },
+            {
+                category: "Six Basic Emotions Continuum",
+                leftLabel: "BASIC EMOTION: SURPRISE",
+                rightLabel: "BASIC EMOTION: FEAR",
+                left: "Pleasant Surprise",
+                right: "Sudden Fear",
+                theoryNote: "Slide 4-6 & 4-40: Surprise lasts for only one second (eyebrows raised, mouth open) before transitioning into either Happiness or Fear depending on the stimulus."
+            },
+            {
+                category: "Six Basic Emotions Continuum",
+                leftLabel: "BASIC EMOTION: SADNESS",
+                rightLabel: "BASIC EMOTION: ANGER",
+                left: "Deep Sadness",
+                right: "Intense Anger",
+                theoryNote: "Slide 4-5 & 4-11: Sadness decreases bodily limb activity (heaviness in chest), whereas Anger concentrates energy in the chest, head, and hands for action."
+            },
+            {
+                category: "Six Basic Emotions Continuum",
+                leftLabel: "BASIC EMOTION: ANGER",
+                rightLabel: "BASIC EMOTION: DISGUST",
+                left: "Frustrated Anger",
+                right: "Total Disgust",
+                theoryNote: "Slide 4-6 & 4-19: Anger and Disgust sit next to each other on the continuum and often act as 'moral emotions' when witnessing unethical behavior."
+            },
+
+            // --- OB WORKPLACE & AFFECT CONCEPTS ---
+            {
+                category: "OB Workplace & Affect Concepts",
+                leftLabel: "EMOTIONAL LABOR (SLIDE 4-29)",
+                rightLabel: "EMOTIONAL LABOR (SLIDE 4-29)",
+                left: "Surface Acting (Fake Smile)",
+                right: "Deep Acting (Genuine Empathy)",
+                theoryNote: "Slide 4-29: Surface acting hides inner feelings (Non-Duchenne smile) and causes burnout, whereas Deep acting modifies true inner feelings to match display rules."
+            },
+            {
+                category: "OB Workplace & Affect Concepts",
+                leftLabel: "TIME & DAY EFFECT (EXHIBIT 4-3)",
+                rightLabel: "TIME & DAY EFFECT (EXHIBIT 4-3)",
+                left: "Monday Morning Syndrome",
+                right: "Friday Afternoon Euphoria",
+                theoryNote: "Exhibit 4-3: Across cultures, negative moods are highest on Sundays and Mondays and fall throughout the week, while positive moods peak at week's end."
+            },
+            {
+                category: "OB Workplace & Affect Concepts",
+                leftLabel: "EMOTIONAL CONTAGION (SLIDE 4-35)",
+                rightLabel: "EMOTIONAL CONTAGION (SLIDE 4-35)",
+                left: "Immune to Others' Moods",
+                right: "Instant Emotional Contagion",
+                theoryNote: "Slide 4-35: Emotional contagion is the unconscious tendency to mimic and 'catch' the expressions and energy of people around us via mirror neurons."
+            },
+            {
+                category: "OB Workplace & Affect Concepts",
+                leftLabel: "EXHIBIT 4-1: MOOD VS. EMOTION",
+                rightLabel: "EXHIBIT 4-1: MOOD VS. EMOTION",
+                left: "Lingering Background Mood",
+                right: "Action-Oriented Sudden Emotion",
+                theoryNote: "Exhibit 4-1: Moods are cognitive and last hours/days without a clear cause, whereas Emotions are caused by a specific event and compel immediate action."
+            },
+            {
+                category: "OB Workplace & Affect Concepts",
+                leftLabel: "DECISION MAKING (SLIDE 4-16)",
+                rightLabel: "DECISION MAKING (SLIDE 4-16)",
+                left: "Cold Rational Calculation",
+                right: "Pure Gut / Moral Emotion",
+                theoryNote: "Slide 4-16 & 4-19 (Phineas Gage Case): Research shows emotions are necessary for rational thinking and ethical judgment—not obstacles to it."
+            },
+            {
+                category: "OB Workplace & Affect Concepts",
+                leftLabel: "EMOTIONAL DISSONANCE (SLIDE 4-27)",
+                rightLabel: "EMOTIONAL DISSONANCE (SLIDE 4-27)",
+                left: "Felt = Displayed Emotion",
+                right: "Extreme Emotional Dissonance",
+                theoryNote: "Slide 4-27 & 4-28: Emotional dissonance occurs when employees must project one emotion (displayed) while simultaneously feeling the exact opposite (felt)."
+            }
+        ];
+
+        // =========================================================================
+        // 2. GAME STATE
+        // =========================================================================
+        let gameState = {
+            teamNames: { A: 'TEAM A', B: 'TEAM B' },
+            scores: { A: 0, B: 0 },
+            activeTeam: 'A',
+            round: 1,
+            selectedCategory: 'ALL',
+            currentScaleIndex: 0,
+            secretTarget: 7,
+            teamGuess: 5,
+            opponentSteal: 'none', // 'none', 'lower', 'exact', 'higher'
+            isRevealed: false,
+            soundEnabled: true,
+            timerSeconds: 60,
+            timerRunning: false,
+            timerInterval: null,
+            peekInterval: null
+        };
+
+        // =========================================================================
+        // 3. WEB AUDIO API SYNTHETIC SOUND EFFECTS (NO EXTERNAL FILES REQUIRED)
+        // =========================================================================
+        let audioCtx = null;
+
+        function playTone(freq, type = 'sine', duration = 0.15, delay = 0) {
+            if (!gameState.soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {
+                // Continue silently if browser blocks audio
+            }
+        }
+
+        function playSoundEffect(effect) {
+            if (!gameState.soundEnabled) return;
+            if (effect === 'click') {
+                playTone(520, 'sine', 0.08);
+            } else if (effect === 'shuffle') {
+                playTone(330, 'triangle', 0.08, 0);
+                playTone(440, 'triangle', 0.08, 0.07);
+                playTone(580, 'triangle', 0.12, 0.14);
+            } else if (effect === 'win') {
+                playTone(523.25, 'triangle', 0.15, 0);     // C5
+                playTone(659.25, 'triangle', 0.15, 0.12);  // E5
+                playTone(783.99, 'triangle', 0.15, 0.24);  // G5
+                playTone(1046.50, 'triangle', 0.35, 0.36); // C6
+            } else if (effect === 'close') {
+                playTone(440, 'sine', 0.15, 0);
+                playTone(554.37, 'sine', 0.25, 0.14);
+            } else if (effect === 'miss') {
+                playTone(300, 'sawtooth', 0.18, 0);
+                playTone(230, 'sawtooth', 0.28, 0.16);
+            } else if (effect === 'alarm') {
+                playTone(880, 'square', 0.15, 0);
+                playTone(880, 'square', 0.15, 0.2);
+                playTone(880, 'square', 0.25, 0.4);
+            }
+        }
+
+
+        // =========================================================================
+        // 4. INITIALIZATION & TITLE SCREEN NAVIGATION
+        // =========================================================================
+        function initGame() {
+            lucide.createIcons();
+            buildSpectrumButtons();
+            generateNewSecret();
+            renderScale();
+            selectGuess(5, false);
+        }
+
+        function enterGame() {
+            playSoundEffect('win');
+            const titleScreen = document.getElementById('titleScreen');
+            titleScreen.classList.add('hidden');
+        }
+
+        function showTitleScreen() {
+            playSoundEffect('click');
+            pauseTimer();
+            const titleScreen = document.getElementById('titleScreen');
+            titleScreen.classList.remove('hidden');
+        }
+
+        function resetScores() {
+            playSoundEffect('click');
+            gameState.scores = { A: 0, B: 0 };
+            gameState.round = 0; // startNewRound() bumps this to 1
+            document.getElementById('scoreA').textContent = '0';
+            document.getElementById('scoreB').textContent = '0';
+            document.getElementById('roundCounter').textContent = 'ROUND: 1';
+            setActiveTeam('A');
+            startNewRound();
+        }
+        function renderScale() {
+            const current = scales[gameState.currentScaleIndex];
+            document.getElementById('leftMoodText').textContent = current.left;
+            document.getElementById('rightMoodText').textContent = current.right;
+            document.getElementById('leftDimensionLabel').textContent = current.leftLabel || "LEFT END (1)";
+            document.getElementById('rightDimensionLabel').textContent = current.rightLabel || "RIGHT END (10)";
+            document.getElementById('scaleCategoryTag').textContent = current.category;
+            document.getElementById('obTheoryNoteText').textContent = current.theoryNote;
+        }
+
+        function getFilteredScaleIndices() {
+            if (gameState.selectedCategory === 'ALL') {
+                return scales.map((_, idx) => idx);
+            }
+            const matches = [];
+            scales.forEach((s, idx) => {
+                if (s.category === gameState.selectedCategory) matches.push(idx);
+            });
+            return matches.length > 0 ? matches : scales.map((_, idx) => idx);
+        }
+
+        function onCategoryChange() {
+            gameState.selectedCategory = document.getElementById('categoryFilter').value;
+            drawRandomScale();
+        }
+
+        function drawRandomScale() {
+            playSoundEffect('shuffle');
+            const pool = getFilteredScaleIndices();
+            let nextIndex;
+            if (pool.length === 1) {
+                nextIndex = pool[0];
+            } else {
+                do {
+                    nextIndex = pool[Math.floor(Math.random() * pool.length)];
+                } while (nextIndex === gameState.currentScaleIndex);
+            }
+            
+            gameState.currentScaleIndex = nextIndex;
+            renderScale();
+        }
+
+        // Build 1-to-10 spectrum buttons
+        function buildSpectrumButtons() {
+            const container = document.getElementById('spectrumButtons');
+            container.innerHTML = '';
+            for (let i = 1; i <= 10; i++) {
+                const btn = document.createElement('button');
+                btn.id = `spec-btn-${i}`;
+                btn.type = 'button';
+                btn.onclick = () => selectGuess(i, true);
+                btn.className = `h-14 sm:h-20 rounded-xl font-black text-lg sm:text-2xl transition-all flex items-center justify-center shadow-sm bg-white/90 dark:bg-slate-950/85 text-slate-900 dark:text-white hover:scale-105 active:scale-95 border-2 border-transparent`;
+                btn.textContent = i;
+                container.appendChild(btn);
+            }
+        }
+
+        function generateNewSecret() {
+            gameState.secretTarget = Math.floor(Math.random() * 10) + 1;
+            gameState.isRevealed = false;
+            
+            // Visual resets
+            document.getElementById('targetMarker').classList.add('hidden');
+            document.getElementById('targetMarker').classList.remove('flex');
+            document.getElementById('resultBanner').classList.add('hidden');
+            
+            const revealBtn = document.getElementById('revealBtn');
+            revealBtn.disabled = false;
+            revealBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+
+            const statusPill = document.getElementById('secretStatusPill');
+            statusPill.innerHTML = `<i data-lucide="lock" class="w-4 h-4 text-amber-500"></i><span>Secret Target Locked</span>`;
+            lucide.createIcons();
+        }
+
+        function startNewRound() {
+            playSoundEffect('shuffle');
+            gameState.round += 1;
+            document.getElementById('roundCounter').textContent = `ROUND: ${gameState.round}`;
+            drawRandomScale();
+            generateNewSecret();
+            setOpponentSteal('none');
+            resetTimer();
+        }
+
+        function nextTurnAfterResult() {
+            const nextTeam = gameState.activeTeam === 'A' ? 'B' : 'A';
+            setActiveTeam(nextTeam);
+            startNewRound();
+        }
+
+        // =========================================================================
+        // 6. SMARTBOARD-SAFE 4-SECOND SECRET TARGET REVEAL
+        // =========================================================================
+        function peekSecretNumber() {
+            if (gameState.isRevealed) return;
+            playSoundEffect('click');
+
+            const current = scales[gameState.currentScaleIndex];
+            document.getElementById('modalSecretNumber').textContent = gameState.secretTarget;
+            document.getElementById('modalLeftHint').textContent = current.left;
+            document.getElementById('modalRightHint').textContent = current.right;
+
+            const modal = document.getElementById('secretOverlayModal');
+            modal.classList.remove('hidden');
+
+            let remainingMs = 4000;
+            const totalMs = 4000;
+            const progressBar = document.getElementById('peekProgressBar');
+            const countdownText = document.getElementById('peekCountdownText');
+
+            progressBar.style.width = '100%';
+            countdownText.textContent = '4.0s';
+
+            clearInterval(gameState.peekInterval);
+            gameState.peekInterval = setInterval(() => {
+                remainingMs -= 100;
+                const pct = Math.max(0, (remainingMs / totalMs) * 100);
+                progressBar.style.width = `${pct}%`;
+                countdownText.textContent = `${(Math.max(0, remainingMs) / 1000).toFixed(1)}s`;
+
+                if (remainingMs <= 0) {
+                    closeSecretModal();
+                }
+            }, 100);
+        }
+
+        function closeSecretModal() {
+            clearInterval(gameState.peekInterval);
+            document.getElementById('secretOverlayModal').classList.add('hidden');
+            playSoundEffect('click');
+        }
+
+        // =========================================================================
+        // 7. GUESS SELECTION & RESULT REVEAL
+        // =========================================================================
+        function selectGuess(num, withSound = true) {
+            if (gameState.isRevealed) return;
+            if (withSound) playSoundEffect('click');
+
+            gameState.teamGuess = num;
+            document.getElementById('selectedGuessLabel').textContent = `Selected Guess: ${num}`;
+            document.getElementById('guessMarkerValue').textContent = num;
+
+            // Marker position (centered between 5% and 95%)
+            const percent = ((num - 0.5) / 10) * 100;
+            document.getElementById('guessMarker').style.left = `${percent}%`;
+
+            // Button highlight
+            for (let i = 1; i <= 10; i++) {
+                const btn = document.getElementById(`spec-btn-${i}`);
+                if (i === num) {
+                    btn.classList.add('ring-4', 'ring-slate-900', 'dark:ring-white', 'scale-105', 'z-10');
+                } else {
+                    btn.classList.remove('ring-4', 'ring-slate-900', 'dark:ring-white', 'scale-105', 'z-10');
+                }
+            }
+        }
+
+        function setOpponentSteal(direction) {
+            if (gameState.isRevealed) return;
+            playSoundEffect('click');
+            gameState.opponentSteal = direction;
+
+            const btns = {
+                none: document.getElementById('stealNoneBtn'),
+                lower: document.getElementById('stealLowerBtn'),
+                exact: document.getElementById('stealExactBtn'),
+                higher: document.getElementById('stealHigherBtn')
+            };
+
+            Object.keys(btns).forEach(key => {
+                if (key === direction) {
+                    btns[key].className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition flex items-center gap-1';
+                } else {
+                    btns[key].className = 'px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/60 transition flex items-center gap-1';
+                }
+            });
+        }
+
+        function revealTarget() {
+            if (gameState.isRevealed) return;
+            gameState.isRevealed = true;
+            pauseTimer();
+
+            const target = gameState.secretTarget;
+            const guess = gameState.teamGuess;
+            const diff = Math.abs(target - guess);
+            const activeTeam = gameState.activeTeam;
+            const opponentTeam = activeTeam === 'A' ? 'B' : 'A';
+            const activeName = gameState.teamNames[activeTeam];
+            const opponentName = gameState.teamNames[opponentTeam];
+
+            // Show target marker on scale
+            const targetMarker = document.getElementById('targetMarker');
+            const targetPercent = ((target - 0.5) / 10) * 100;
+            targetMarker.style.left = `${targetPercent}%`;
+            document.getElementById('targetMarkerValue').textContent = target;
+            targetMarker.classList.remove('hidden');
+            targetMarker.classList.add('flex');
+
+            // Update top status badge
+            document.getElementById('secretStatusPill').innerHTML = `<i data-lucide="unlock" class="w-4 h-4 text-emerald-500"></i><span>Secret Target: <strong class="text-emerald-500">${target}</strong></span>`;
+            lucide.createIcons();
+
+            // Disable Reveal button
+            const revealBtn = document.getElementById('revealBtn');
+            revealBtn.disabled = true;
+            revealBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+            // Scoring Calculation
+            let earnedPoints = 0;
+            let titleText = '';
+            let emoji = '';
+
+            if (diff === 0) {
+                earnedPoints = 3;
+                titleText = `BULLSEYE! (${activeName} +3 Points)`;
+                emoji = '🎯';
+                playSoundEffect('win');
+            } else if (diff === 1) {
+                earnedPoints = 1;
+                titleText = `SO CLOSE! (${activeName} +1 Point)`;
+                emoji = '🔥';
+                playSoundEffect('close');
+            } else {
+                earnedPoints = 0;
+                titleText = `OFF FREQUENCY! (${activeName} 0 Points)`;
+                emoji = '📡';
+                playSoundEffect('miss');
+            }
+
+            if (earnedPoints > 0) {
+                updateScore(activeTeam, earnedPoints, false);
+            }
+
+            // Opponent Steal Check
+            let stealNote = '';
+            if (gameState.opponentSteal !== 'none') {
+                const isActuallyLower = target < guess;
+                const isActuallyHigher = target > guess;
+                const isActuallyExact = target === guess;
+
+                if ((gameState.opponentSteal === 'lower' && isActuallyLower) ||
+                    (gameState.opponentSteal === 'higher' && isActuallyHigher) ||
+                    (gameState.opponentSteal === 'exact' && isActuallyExact)) {
+                    updateScore(opponentTeam, 1, false);
+                    stealNote = ` • ${opponentName} nailed the steal call and grabbed +1 Bonus Point!`;
+                } else {
+                    stealNote = ` • ${opponentName} missed the bonus steal call.`;
+                }
+            }
+
+            // Display Result Banner
+            document.getElementById('resultEmoji').textContent = emoji;
+            document.getElementById('resultTitle').textContent = titleText;
+            document.getElementById('resultDescription').textContent =
+                `The secret target was ${target}, and ${activeName} guessed ${guess} (Difference: ${diff}).${stealNote}`;
+            document.getElementById('resultBanner').classList.remove('hidden');
+        }
+
+        // =========================================================================
+        // 8. TEAM NAMES, SCORES, ACTIVE TURN & TIMER MANAGEMENT
+        // =========================================================================
+        function updateTeamName(team, newName) {
+            const trimmed = newName.trim();
+            gameState.teamNames[team] = trimmed || `TEAM ${team}`;
+            document.getElementById(`team${team}NameInput`).value = gameState.teamNames[team];
+        }
+
+        function updateScore(team, delta, withSound = true) {
+            if (withSound) playSoundEffect('click');
+            gameState.scores[team] = Math.max(0, gameState.scores[team] + delta);
+            document.getElementById(`score${team}`).textContent = gameState.scores[team];
+        }
+
+        function setActiveTeam(team) {
+            playSoundEffect('click');
+            gameState.activeTeam = team;
+
+            const cardA = document.getElementById('teamACard');
+            const cardB = document.getElementById('teamBCard');
+            const badgeA = document.getElementById('teamABadge');
+            const badgeB = document.getElementById('teamBBadge');
+
+            if (team === 'A') {
+                cardA.className = 'md:col-span-4 cursor-pointer rounded-2xl p-4 sm:p-5 bg-white dark:bg-slate-900 border-2 border-indigo-500 shadow-lg shadow-indigo-500/10 transition-all relative overflow-hidden';
+                cardB.className = 'md:col-span-4 cursor-pointer rounded-2xl p-4 sm:p-5 bg-white dark:bg-slate-900 border-2 border-transparent opacity-75 hover:opacity-100 transition-all relative overflow-hidden';
+                badgeA.classList.remove('hidden');
+                badgeB.classList.add('hidden');
+            } else {
+                cardB.className = 'md:col-span-4 cursor-pointer rounded-2xl p-4 sm:p-5 bg-white dark:bg-slate-900 border-2 border-rose-500 shadow-lg shadow-rose-500/10 transition-all relative overflow-hidden';
+                cardA.className = 'md:col-span-4 cursor-pointer rounded-2xl p-4 sm:p-5 bg-white dark:bg-slate-900 border-2 border-transparent opacity-75 hover:opacity-100 transition-all relative overflow-hidden';
+                badgeB.classList.remove('hidden');
+                badgeA.classList.add('hidden');
+            }
+        }
+
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60).toString().padStart(2, '0');
+            const s = (sec % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function toggleTimer() {
+            if (gameState.timerRunning) {
+                pauseTimer();
+            } else {
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            if (gameState.timerSeconds <= 0) gameState.timerSeconds = 60;
+            gameState.timerRunning = true;
+            playSoundEffect('click');
+
+            const btn = document.getElementById('timerToggleBtn');
+            btn.classList.replace('bg-emerald-600', 'bg-amber-500');
+            btn.classList.replace('hover:bg-emerald-500', 'hover:bg-amber-400');
+            btn.innerHTML = `<i data-lucide="pause" class="w-5 h-5"></i>`;
+            lucide.createIcons();
+
+            clearInterval(gameState.timerInterval);
+            gameState.timerInterval = setInterval(() => {
+                gameState.timerSeconds -= 1;
+                const display = document.getElementById('timerDisplay');
+                display.textContent = formatTime(gameState.timerSeconds);
+
+                if (gameState.timerSeconds <= 10 && gameState.timerSeconds > 0) {
+                    display.classList.add('text-rose-500', 'animate-pulse-fast');
+                    playTone(600, 'sine', 0.05);
+                }
+
+                if (gameState.timerSeconds <= 0) {
+                    pauseTimer();
+                    playSoundEffect('alarm');
+                    display.classList.remove('animate-pulse-fast');
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            gameState.timerRunning = false;
+            clearInterval(gameState.timerInterval);
+
+            const btn = document.getElementById('timerToggleBtn');
+            btn.classList.replace('bg-amber-500', 'bg-emerald-600');
+            btn.classList.replace('hover:bg-amber-400', 'hover:bg-emerald-500');
+            btn.innerHTML = `<i data-lucide="play" class="w-5 h-5"></i>`;
+            lucide.createIcons();
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            gameState.timerSeconds = 60;
+            const display = document.getElementById('timerDisplay');
+            display.textContent = '01:00';
+            display.classList.remove('text-rose-500', 'animate-pulse-fast');
+        }
+
+        // =========================================================================
+        // 9. MODALS, CUSTOM SPECTRUM ADDITION & THEME / SOUND SETTINGS
+        // =========================================================================
+        function openModal(id) {
+            playSoundEffect('click');
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            playSoundEffect('click');
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function addCustomScale(e) {
+            e.preventDefault();
+            const leftVal = document.getElementById('customLeftInput').value.trim();
+            const rightVal = document.getElementById('customRightInput').value.trim();
+
+            if (leftVal && rightVal) {
+                scales.push({
+                    category: "Custom Class Spectrum",
+                    leftLabel: "1-POINT POLE",
+                    rightLabel: "10-POINT POLE",
+                    left: leftVal,
+                    right: rightVal,
+                    theoryNote: "Custom classroom spectrum created during live discussion on Robbins & Judge Chapter 4 (Emotions & Moods)."
+                });
+                gameState.selectedCategory = 'ALL';
+                document.getElementById('categoryFilter').value = 'ALL';
+                gameState.currentScaleIndex = scales.length - 1;
+                renderScale();
+                document.getElementById('customLeftInput').value = '';
+                document.getElementById('customRightInput').value = '';
+                closeModal('customScaleModal');
+                playSoundEffect('shuffle');
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                icon.setAttribute('data-lucide', 'moon');
+            } else {
+                html.classList.add('dark');
+                icon.setAttribute('data-lucide', 'sun');
+            }
+            lucide.createIcons();
+            playSoundEffect('click');
+        }
+
+        function toggleSound() {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            icon.setAttribute('data-lucide', gameState.soundEnabled ? 'volume-2' : 'volume-x');
+            lucide.createIcons();
+            if (gameState.soundEnabled) playSoundEffect('click');
+        }
+
+        // Initialize on window load
+        window.onload = initGame;
+    </script>
+</body>
+</html>

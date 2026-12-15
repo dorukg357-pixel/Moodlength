@@ -188,6 +188,10 @@
                     <i data-lucide="book-marked" class="w-5 h-5 text-amber-400"></i>
                     <span>Chapter 4 Theory</span>
                 </button>
+                <button onclick="toggleFullscreen()" class="fs-btn w-full sm:w-auto px-6 py-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-200 font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition" title="Full screen (F)">
+                    <i data-lucide="maximize" class="w-5 h-5 text-cyan-300"></i>
+                    <span class="fs-title-label">Full Screen</span>
+                </button>
             </div>
         </div>
     </section>
@@ -254,6 +258,12 @@
                 <!-- Theme Toggle -->
                 <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Light / Dark Theme">
                     <i id="themeIcon" data-lucide="sun" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                </button>
+
+                <!-- Full Screen Toggle -->
+                <button id="fullscreenBtn" onclick="toggleFullscreen()" class="fs-btn flex items-center gap-1.5 p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white shadow transition" title="Full screen (F)" aria-label="Full screen">
+                    <i id="fullscreenIcon" data-lucide="maximize" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    <span id="fullscreenLabel" class="hidden lg:inline text-sm font-bold">Full Screen</span>
                 </button>
             </div>
         </div>
@@ -1700,6 +1710,54 @@
             lucide.createIcons();
             playSoundEffect('click');
         }
+
+        // ---- Full screen ----
+        function fsElement() {
+            return document.fullscreenElement || document.webkitFullscreenElement || null;
+        }
+
+        function toggleFullscreen() {
+            const root = document.documentElement;
+            try {
+                if (!fsElement()) {
+                    const req = root.requestFullscreen || root.webkitRequestFullscreen;
+                    const r = req && req.call(root);
+                    if (r && r.catch) r.catch(() => {});
+                } else {
+                    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+                    const r = exit && exit.call(document);
+                    if (r && r.catch) r.catch(() => {});
+                }
+            } catch (e) { /* browser refused */ }
+            playSoundEffect('click');
+        }
+
+        function updateFullscreenUI() {
+            const on = !!fsElement();
+            const icon = document.getElementById('fullscreenIcon');
+            icon.setAttribute('data-lucide', on ? 'minimize' : 'maximize');
+            document.getElementById('fullscreenLabel').textContent = on ? 'Exit Full Screen' : 'Full Screen';
+            document.querySelectorAll('.fs-title-label').forEach(el => { el.textContent = on ? 'Exit Full Screen' : 'Full Screen'; });
+            document.getElementById('fullscreenBtn').title = on ? 'Exit full screen (F)' : 'Full screen (F)';
+            lucide.createIcons();
+        }
+
+        document.addEventListener('fullscreenchange', updateFullscreenUI);
+        document.addEventListener('webkitfullscreenchange', updateFullscreenUI);
+
+        // Hide the buttons where the browser can't do full screen (e.g. iPhone)
+        if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) {
+            document.querySelectorAll('.fs-btn').forEach(b => b.style.display = 'none');
+        }
+
+        // Keyboard shortcut: F
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'f' && e.key !== 'F') return;
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            const t = e.target;
+            if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+            toggleFullscreen();
+        });
 
         function toggleSound() {
             gameState.soundEnabled = !gameState.soundEnabled;

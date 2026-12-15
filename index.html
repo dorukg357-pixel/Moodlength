@@ -77,7 +77,7 @@
     <!-- ===================================================================== -->
     <!-- 0. TITLE / START SCREEN (SPLASH OVERLAY)                              -->
     <!-- ===================================================================== -->
-    <section id="titleScreen" class="fixed inset-0 z-50 bg-slate-950 text-white flex flex-col items-center justify-center p-4 sm:p-8 overflow-y-auto">
+    <section id="titleScreen" class="fixed inset-0 z-50 bg-slate-950 text-white flex flex-col items-center p-4 sm:p-8 overflow-y-auto">
         <!-- Decorative Ambient Background Glows -->
         <div class="pointer-events-none fixed inset-0 overflow-hidden">
             <div class="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-indigo-600/20 blur-3xl"></div>
@@ -87,9 +87,13 @@
 
         <div class="relative z-10 max-w-3xl w-full flex flex-col items-center text-center my-auto py-6 animate-pop">
             <!-- Academic Course Badge -->
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 text-xs sm:text-sm font-bold tracking-wide mb-5 shadow-sm">
-                <i data-lucide="graduation-cap" class="w-4 h-4 text-indigo-400"></i>
-                <span>Organizational Behavior • Chapter 4: Emotions & Moods</span>
+            <div class="inline-flex flex-col items-center gap-1 px-5 py-2.5 rounded-2xl bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 text-xs sm:text-sm font-bold tracking-wide mb-5 shadow-sm">
+                <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+                    <i data-lucide="graduation-cap" class="w-4 h-4 text-indigo-400"></i>
+                    <span class="px-2 py-0.5 rounded-md bg-indigo-400/20 text-indigo-100 font-extrabold">MBA3033</span>
+                    <span>Organizational Behavior • Chapter 4: Emotions & Moods</span>
+                </div>
+                <div class="text-indigo-200 font-semibold">Instructor: Çimen Karataş</div>
             </div>
 
             <!-- Icon & Main Title -->
@@ -116,10 +120,10 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
                     <!-- Student 1 -->
-                    <div class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-indigo-500/50 transition">
-                        <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="flex flex-col items-start gap-2 px-4 py-3 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-indigo-500/50 transition">
+                        <div class="flex items-center gap-2.5 w-full">
                             <span class="w-2.5 h-2.5 rounded-full bg-indigo-400 shrink-0"></span>
-                            <span class="font-bold text-sm sm:text-base text-white truncate">Buğra Demirci</span>
+                            <span class="font-bold text-sm sm:text-base text-white leading-snug break-words">Buğra Demirci</span>
                         </div>
                         <span class="font-mono text-xs sm:text-sm font-semibold text-indigo-300 bg-indigo-950/80 px-2.5 py-1 rounded-lg border border-indigo-800/60 shrink-0">
                             2023421084
@@ -127,10 +131,10 @@
                     </div>
 
                     <!-- Student 2 -->
-                    <div class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-violet-500/50 transition">
-                        <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="flex flex-col items-start gap-2 px-4 py-3 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-violet-500/50 transition">
+                        <div class="flex items-center gap-2.5 w-full">
                             <span class="w-2.5 h-2.5 rounded-full bg-violet-400 shrink-0"></span>
-                            <span class="font-bold text-sm sm:text-base text-white truncate">Arda Özkan</span>
+                            <span class="font-bold text-sm sm:text-base text-white leading-snug break-words">Arda Özkan</span>
                         </div>
                         <span class="font-mono text-xs sm:text-sm font-semibold text-violet-300 bg-violet-950/80 px-2.5 py-1 rounded-lg border border-violet-800/60 shrink-0">
                             2024421070
@@ -138,10 +142,10 @@
                     </div>
 
                     <!-- Student 3 -->
-                    <div class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-cyan-500/50 transition">
-                        <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="flex flex-col items-start gap-2 px-4 py-3 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-cyan-500/50 transition">
+                        <div class="flex items-center gap-2.5 w-full">
                             <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0"></span>
-                            <span class="font-bold text-sm sm:text-base text-white truncate">Arda Karagül</span>
+                            <span class="font-bold text-sm sm:text-base text-white leading-snug break-words">Arda Karagül</span>
                         </div>
                         <span class="font-mono text-xs sm:text-sm font-semibold text-cyan-300 bg-cyan-950/80 px-2.5 py-1 rounded-lg border border-cyan-800/60 shrink-0">
                             2024421036
@@ -149,10 +153,10 @@
                     </div>
 
                     <!-- Student 4 -->
-                    <div class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-emerald-500/50 transition">
-                        <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="flex flex-col items-start gap-2 px-4 py-3 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-emerald-500/50 transition">
+                        <div class="flex items-center gap-2.5 w-full">
                             <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
-                            <span class="font-bold text-sm sm:text-base text-white truncate">Mehmet Doruk Güzelçiftçi</span>
+                            <span class="font-bold text-sm sm:text-base text-white leading-snug break-words">Mehmet Doruk Güzelçiftçi</span>
                         </div>
                         <span class="font-mono text-xs sm:text-sm font-semibold text-emerald-300 bg-emerald-950/80 px-2.5 py-1 rounded-lg border border-emerald-800/60 shrink-0">
                             2024421032

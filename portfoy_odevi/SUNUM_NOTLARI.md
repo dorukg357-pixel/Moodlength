@@ -4,44 +4,6 @@ Sunum ve tüm grafikler **sade, basit İngilizce** olacak.
 Bilgi kaynağı olarak sadece dersin slaytları kullanılacak. Risk and Return (10. hafta) ve
 Ratio Analysis (4. hafta) slaytları hoca yükleyince gelecek; beta ve oranlar onlara göre kontrol edilecek.
 
-## Sunumun ana fikri: "Bir lojistik şirketinin CFO'su olarak" (Seçenek A)
-
-Karar: Portföy değiştirilmeyecek. Sunum, ödevin ilk cümlesine dayanarak kurulacak:
-**"You own a freight forwarder company."** Portföy bir bireysel yatırımcının değil, bir lojistik
-şirketinin kasası olarak anlatılacak.
-
-Hoca slaytlarda sürekli denizcilik/lojistik örnekleri kullanıyor: Vural Shipping (Hafta 1–2),
-Shrell Shipping (Hafta 5), Term Structure and Charter Rates (Hafta 6), nakliye şirketi tahvilleri
-ve DHL (Hafta 8).
-
-### Şirketin ihtiyacı → portföydeki karşılığı
-
-| Company need | Our portfolio | Slide support |
-|---|---|---|
-| Pay 30,000 $ on 06.05.2027 | USD account + US stocks (103% of the debt) | Assignment |
-| Daily cash needs (pay carriers before collecting from clients) | 32-day TL deposit + cash | Week 1–2: finance focuses on cash; Nassau example |
-| Keep the core money safe | Treasury bill (largest item, 28.57%) | Week 2: money market securities are among the least risky |
-| High short-term interest rates | 10-month bill instead of long bonds | Week 6: inverted yield curve (Oct 2025: 2Y 40.70%, 10Y 31.92%) |
-
-### Eleştiri slaytı: "Is this a good portfolio for a freight forwarder?"
-
-Zayıf yönler saklanmayacak; sunumda bizim tarafımızdan tartışılacak.
-
-- **Strengths:** The USD debt is covered. A deposit is ready for daily cash needs. The largest item
-  is the least risky one.
-- **Risks:**
-  - 35.6% of the money is in stocks, with an average beta of 1.37. This is high for company money
-    when a debt is due in 143 days.
-  - If US stocks fall more than 5.3%, we must use TL to buy the missing USD ("USD Debt Plan" sheet).
-  - The treasury bill matures on 06.10.2027, after the debt date. Selling it early has price risk
-    (Week 8: when interest rates rise, bond prices fall).
-  - Our stock choices are not linked to the freight business.
-- **What a CFO would do:** Change part of the US stocks into USD before the debt date and keep
-  the stock share low.
-
-Sunumda söylenebilecek cümle: *"Our grade does not depend on gain or loss, so we also want to show
-what we would do differently as the company's finance manager."*
-
 ## Yapılacak 1: "How We Calculated Beta" slaytı (Madde 1)
 
 Haftalık fiyat ve getiri tabloları slayta konmayacak; bunun yerine yöntemi anlatan tek bir slayt olacak.

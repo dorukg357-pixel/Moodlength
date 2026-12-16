@@ -5,6 +5,8 @@ from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.chart import PieChart, BarChart, Reference
 from openpyxl.chart.label import DataLabelList, DataLabel
 from openpyxl.chart.series import DataPoint
+from openpyxl.chart.text import RichText
+from openpyxl.drawing.text import Paragraph, ParagraphProperties, CharacterProperties
 from openpyxl.utils import get_column_letter as L
 
 D = "/tmp/claude-0/s/955201227762/scratchpad/data/"
@@ -293,6 +295,65 @@ ud.cell(B0 + 1, 4, f"=B{B0+1}/$D$4").number_format = NUM
 for col in range(1, 6): ud.cell(B0 + 1, col).border = Border(bottom=med)
 for col, w in zip("ABCDE", [40, 14, 14, 22, 28]): ud.column_dimensions[col].width = w
 
+
+# =====================================================================
+# Sheet: Risk Profiles – our portfolio next to the example profiles of item 2
+# =====================================================================
+rp = wb.create_sheet("Risk Profiles", 1)
+rp.merge_cells("A1:T1"); rp["A1"] = f"Our Portfolio vs the Example Risk Profiles – {DATE}"
+rp["A1"].fill = GREEN; rp["A1"].font = WH; rp["A1"].alignment = Alignment(horizontal="center")
+for c in range(1, 21): rp.column_dimensions[L(c)].width = 10
+cats_rp = [("Turkish stock (BIST)", "1F4E79"), ("Foreign stock (US)", "3FA9F5"), ("Bond", "5B8C2A"),
+           ("Short-term investments", "F2C200"), ("Precious metals", "E08A1E")]
+sr = {k: f"{BP}$B${v}" for k, v in sub_rows.items()}
+ours = [f"={sr['Turkish stocks (BIST)']}", f"={sr['US stocks']}", "=0",
+        f"={sr['TL fixed income']}+{sr['Foreign currency (USD)']}+{sr['Cash']}",
+        f"={sr['Precious metals']}"]
+profiles = [("Conservative", [.14, .06, .50, .30, 0]), ("Our portfolio", ours),
+            ("Balanced", [.35, .15, .40, .10, 0]), ("Growth", [.49, .21, .25, .05, 0]),
+            ("Aggressive", [.60, .25, .15, 0, 0])]
+T0 = 20  # table under the charts
+rp.merge_cells(start_row=T0, start_column=1, end_row=T0, end_column=4)
+rp.cell(T0, 1, "Asset class").font = B
+for j, (pname, _) in enumerate(profiles):
+    c = rp.cell(T0, 5 + 2 * j, pname); c.font = B; c.alignment = Alignment(horizontal="center")
+    rp.merge_cells(start_row=T0, start_column=5 + 2 * j, end_row=T0, end_column=6 + 2 * j)
+for col in range(1, 15): rp.cell(T0, col).border = Border(top=thin, bottom=med)
+for i, (cname, color) in enumerate(cats_rp, T0 + 1):
+    rp.cell(i, 1).fill = PatternFill("solid", fgColor=color)
+    rp.merge_cells(start_row=i, start_column=2, end_row=i, end_column=4); rp.cell(i, 2, cname)
+    for j, (pname, vals) in enumerate(profiles):
+        c = rp.cell(i, 5 + 2 * j, vals[i - T0 - 1]); c.number_format = "0.0%"
+        c.alignment = Alignment(horizontal="center")
+        rp.merge_cells(start_row=i, start_column=5 + 2 * j, end_row=i, end_column=6 + 2 * j)
+        if pname == "Our portfolio": c.font = B
+TS = T0 + len(cats_rp) + 1
+rp.merge_cells(start_row=TS, start_column=2, end_row=TS, end_column=4); rp.cell(TS, 2, "Total stocks").font = B
+for j in range(len(profiles)):
+    colL = L(5 + 2 * j)
+    c = rp.cell(TS, 5 + 2 * j, f"={colL}{T0+1}+{colL}{T0+2}"); c.number_format = "0.0%"; c.font = B
+    c.alignment = Alignment(horizontal="center")
+    rp.merge_cells(start_row=TS, start_column=5 + 2 * j, end_row=TS, end_column=6 + 2 * j)
+for col in range(1, 15): rp.cell(TS, col).border = Border(top=thin, bottom=med)
+
+for j, (pname, _) in enumerate(profiles):
+    pc_ = PieChart(); pc_.title = pname; pc_.legend = None
+    pc_.add_data(Reference(rp, min_col=5 + 2 * j, min_row=T0 + 1, max_row=T0 + len(cats_rp)))
+    pc_.set_categories(Reference(rp, min_col=2, min_row=T0 + 1, max_row=T0 + len(cats_rp)))
+    s_ = pc_.series[0]
+    for i, (_, color) in enumerate(cats_rp):
+        pt = DataPoint(idx=i); pt.graphicalProperties.solidFill = color
+        pt.graphicalProperties.line.solidFill = "FFFFFF"; s_.dPt.append(pt)
+    s_.dLbls = DataLabelList(); s_.dLbls.showVal = True; s_.dLbls.numFmt = "0%;;"  # hide 0% slices
+    for a in ("showPercent", "showCatName", "showSerName", "showLegendKey"): setattr(s_.dLbls, a, False)
+    def _txt(color):
+        return RichText(p=[Paragraph(pPr=ParagraphProperties(defRPr=CharacterProperties(sz=1000, b=True, solidFill=color)), endParaRPr=CharacterProperties())])
+    s_.dLbls.txPr = _txt("FFFFFF")  # white labels on dark slices
+    s_.dLbls.dLbl = [DataLabel(idx=i, numFmt="0%;;", showVal=True, showPercent=False, showCatName=False,
+                               showSerName=False, showLegendKey=False, txPr=_txt("262626"))
+                     for i in (1, 3)]  # dark labels on the light slices (US stock, short-term)
+    pc_.height = 7.5; pc_.width = 7.6
+    rp.add_chart(pc_, f"{L(1 + 4 * j)}3")
 
 for sh in wb.worksheets:
     sh.page_setup.orientation = "landscape"; sh.page_setup.fitToWidth = 1; sh.page_setup.fitToHeight = 0

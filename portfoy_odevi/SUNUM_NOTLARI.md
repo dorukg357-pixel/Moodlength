@@ -4,6 +4,29 @@ Sunum ve tüm grafikler **sade, basit İngilizce** olacak.
 Bilgi kaynağı olarak sadece dersin slaytları kullanılacak. Risk and Return (10. hafta) ve
 Ratio Analysis (4. hafta) slaytları hoca yükleyince gelecek; beta ve oranlar onlara göre kontrol edilecek.
 
+## Farklı bakış açısı: Portföyümüz ödevdeki 4 risk profilinin neresinde? (Madde 2)
+
+Excel'de "Risk Profiles" sayfası: ödevdeki örnek grafiğin aynısı (Conservative, Balanced, Growth,
+Aggressive) ve araya bizim portföyümüz. Örnekteki "US stock" = yatırımcının kendi ülkesinin hissesi
+→ bizde BIST. Hazine bonosu "short-term investments" içinde (Hafta 2: para piyasası aracı).
+
+| | Conservative | Our portfolio | Balanced | Growth | Aggressive |
+|---|---|---|---|---|---|
+| Turkish stock (BIST) | 14% | 21.4% | 35% | 49% | 60% |
+| Foreign stock (US) | 6% | 14.1% | 15% | 21% | 25% |
+| Bond | 50% | 0% | 40% | 25% | 15% |
+| Short-term investments | 30% | 44.4% | 10% | 5% | 0% |
+| Precious metals | – | 20.0% | – | – | – |
+| **Total stocks** | **20%** | **35.6%** | **50%** | **70%** | **85%** |
+
+Sunumda söylenecek sade İngilizce:
+> "Our portfolio is between the conservative and the balanced profile: 35.6% is in stocks.
+> Two things are different from the examples. First, we have no long-term bonds; we use short-term
+> investments instead, like the treasury bill and the deposit. Second, we added 20% gold and silver,
+> which the example profiles do not have."
+
+Sunumda bu iki farkın nedeni açıklanacak (kullanıcının kendi gerekçeleriyle).
+
 ## Yapılacak 1: "How We Calculated Beta" slaytı (Madde 1)
 
 Haftalık fiyat ve getiri tabloları slayta konmayacak; bunun yerine yöntemi anlatan tek bir slayt olacak.

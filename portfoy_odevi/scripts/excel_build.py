@@ -21,7 +21,7 @@ wb = Workbook()
 # Sheet 1: Beginning portfolio
 # =====================================================================
 ws = wb.active; ws.title = "Beginning Portfolio"
-ws.merge_cells("A1:G1"); ws["A1"] = f"Beginning Portfolio – {DATE}"
+ws.merge_cells("A1:F1"); ws["A1"] = f"Beginning Portfolio – {DATE}"
 ws["A1"].fill = GREEN; ws["A1"].font = WH; ws["A1"].alignment = Alignment(horizontal="center")
 info = [("USD/TRY (selling rate, 14.12.2026)", 51.2330, "#,##0.0000"),
         ("Total budget (TL)", 7000000, NUM),
@@ -29,11 +29,11 @@ info = [("USD/TRY (selling rate, 14.12.2026)", 51.2330, "#,##0.0000"),
 for i, (k, v, f) in enumerate(info, 2):
     ws.cell(i, 1, k).font = B; c = ws.cell(i, 3, v); c.number_format = f; c.fill = YELLOW
 FX = "$C$2"
-hdr = ["Initial investment", "%", "Price", "Currency", "Quantity", "Value (TL)", "Notes"]
+hdr = ["Initial investment", "%", "Price", "Currency", "Quantity", "Value (TL)"]
 HR = 6
 for i, h in enumerate(hdr, 1):
     c = ws.cell(HR, i, h); c.font = B; c.border = Border(top=thin, bottom=med)
-    c.alignment = Alignment(horizontal="left" if i in (1, 7) else "center")
+    c.alignment = Alignment(horizontal="left" if i == 1 else "center")
 
 A = [
  ("TL fixed income", [
@@ -69,7 +69,7 @@ n_rows = sum(len(x[1]) + 3 for x in A)
 TOT = first_row + n_rows
 for cat, items in A:
     ws.cell(r, 1, cat).font = B
-    for col in range(1, 8): ws.cell(r, col).fill = GREY
+    for col in range(1, 7): ws.cell(r, col).fill = GREY
     r += 1; start = r
     for name, price, cur, qty, note in items:
         ws.cell(r, 1, name).alignment = Alignment(indent=2)
@@ -78,26 +78,23 @@ for cat, items in A:
         ws.cell(r, 5, qty).number_format = "#,##0.##"
         ws.cell(r, 6, f'=ROUND(C{r}*E{r}*IF(D{r}="USD",{FX},1),2)').number_format = NUM
         ws.cell(r, 2, f"=F{r}/$F${TOT}").number_format = PCT
-        ws.cell(r, 7, note).font = Font(size=9, color="595959")
         asset_rows[name] = r; r += 1
     end = r - 1
     ws.cell(r, 1, f"Total {cat}")
     ws.cell(r, 2, f"=SUM(B{start}:B{end})").number_format = PCT
     ws.cell(r, 6, f"=SUM(F{start}:F{end})").number_format = NUM
-    for col in range(1, 8):
+    for col in range(1, 7):
         ws.cell(r, col).font = B; ws.cell(r, col).border = Border(top=thin, bottom=med)
     sub_rows[cat] = r; r += 2
 assert r == TOT, (r, TOT)
 ws.cell(TOT, 1, "TOTAL PORTFOLIO VALUE")
 ws.cell(TOT, 2, "=" + "+".join(f"B{x}" for x in sub_rows.values())).number_format = PCT
 ws.cell(TOT, 6, "=" + "+".join(f"F{x}" for x in sub_rows.values())).number_format = NUM
-for col in range(1, 8):
+for col in range(1, 7):
     ws.cell(TOT, col).font = B; ws.cell(TOT, col).border = Border(top=med, bottom=med)
 ws.cell(TOT + 1, 1, "Check: budget minus total (should be 0)").font = Font(italic=True, size=9)
 ws.cell(TOT + 1, 6, f"=$C$3-F{TOT}").number_format = NUM
-ws.cell(TOT + 3, 1, "Yellow cells are inputs. Change a price or quantity and every total, % and chart updates. "
-        "US stock prices are in USD; Value (TL) = Price × Quantity × USD/TRY.").font = Font(italic=True, size=9)
-for col, w in zip("ABCDEFG", [32, 9, 12, 10, 13, 16, 70]): ws.column_dimensions[col].width = w
+for col, w in zip("ABCDEF", [32, 9, 12, 10, 13, 16]): ws.column_dimensions[col].width = w
 for name, rr in asset_rows.items():
     for c in (3, 5): ws.cell(rr, c).fill = YELLOW
 
@@ -180,8 +177,6 @@ for j, (k, _) in enumerate(series, 2):
 wb_ = wb.create_sheet("Beta", 1)
 wb_.merge_cells("A1:I1"); wb_["A1"] = f"Stock Betas and Average Beta – {DATE}"
 wb_["A1"].fill = GREEN; wb_["A1"].font = WH; wb_["A1"].alignment = Alignment(horizontal="center")
-wb_["A2"] = "Beta = SLOPE(stock weekly returns, index weekly returns). Period: 14.12.2024 – 14.12.2026."
-wb_["A2"].font = Font(italic=True, size=9)
 h = ["Stock", "Ticker", "Market index", "Value (TL)", "Weight in stocks", "Beta", "R²", "Weeks of data", "Comment"]
 for i, x in enumerate(h, 1):
     c = wb_.cell(4, i, x); c.font = B; c.border = Border(top=thin, bottom=med)
@@ -221,8 +216,6 @@ wb_.cell(r, 1, "Share of stocks in the whole portfolio").font = B
 wb_.cell(r, 6, f"=D{SPA}/'Beginning Portfolio'!F{TOT}").number_format = "0.0%"
 wb_.cell(r + 1, 1, "Whole portfolio beta (approx.)").font = B
 wb_.cell(r + 1, 6, f"=F{SPA}*F{r}").number_format = "0.00"; wb_.cell(r + 1, 6).font = B
-wb_.cell(r + 2, 1, "Approximation: bills, deposits, USD, gold, silver and cash are counted as beta ≈ 0.").font = Font(italic=True, size=9)
-wb_.cell(r + 3, 1, "SpaceX listed in June 2026, so its beta uses fewer weeks and is less reliable.").font = Font(italic=True, size=9)
 for col, w in zip("ABCDEFGHI", [26, 8, 13, 14, 17, 8, 8, 14, 24]): wb_.column_dimensions[col].width = w
 
 bar = BarChart(); bar.type = "bar"; bar.style = 10
@@ -241,7 +234,6 @@ bar.y_axis.majorGridlines = None; bar.x_axis.scaling.orientation = "maxMin"
 bar.x_axis.delete = False; bar.y_axis.delete = False
 bar.height = 9; bar.width = 17
 wb_.add_chart(bar, "K4")
-wb_.cell(3, 11, "Dark blue = Turkish stocks (vs BIST 100), light blue = US stocks (vs S&P 500).").font = Font(italic=True, size=9)
 
 for sh in wb.worksheets:
     sh.page_setup.orientation = "landscape"; sh.page_setup.fitToWidth = 1; sh.page_setup.fitToHeight = 0

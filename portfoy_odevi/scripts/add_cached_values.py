@@ -21,7 +21,10 @@ with zipfile.ZipFile(src) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED
                 if isinstance(v, datetime.datetime): v = (v - EPOCH).days
                 if isinstance(v, bool): v = int(v)
                 if isinstance(v, str):
-                    if v.startswith("#"): missing.append((ws.title, ref, v))
+                    if v.startswith("#"):
+                        if v != "#N/A": missing.append((ws.title, ref, v))
+                        filled += 1
+                        return f'<c r="{ref}"{attrs} t="e"><f>{f}</f><v>{v}</v></c>'
                     filled += 1
                     return f'<c r="{ref}"{attrs} t="str"><f>{f}</f><v>{html.escape(v, quote=False)}</v></c>'
                 filled += 1

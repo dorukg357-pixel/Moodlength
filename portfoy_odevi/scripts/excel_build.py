@@ -2,7 +2,9 @@
 import json, pandas as pd
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
-from openpyxl.chart import PieChart, BarChart, Reference
+from openpyxl.chart import PieChart, BarChart, LineChart, ScatterChart, Reference, Series
+from openpyxl.chart.trendline import Trendline
+import numpy as np
 from openpyxl.chart.label import DataLabelList, DataLabel
 from openpyxl.chart.series import DataPoint
 from openpyxl.utils import get_column_letter as L
@@ -234,6 +236,80 @@ bar.y_axis.majorGridlines = None; bar.x_axis.scaling.orientation = "maxMin"
 bar.x_axis.delete = False; bar.y_axis.delete = False
 bar.height = 9; bar.width = 17
 wb_.add_chart(bar, "K4")
+
+
+# =====================================================================
+# Sheet: Price Charts (prices indexed to 100) and Beta Charts (scatter)
+# =====================================================================
+pc = wb.create_sheet("Price Charts", 2)
+pc.merge_cells("A1:R1"); pc["A1"] = "Weekly Prices – Indexed (start = 100)"
+pc["A1"].fill = GREEN; pc["A1"].font = WH; pc["A1"].alignment = Alignment(horizontal="center")
+DC = 20  # data table starts at column T, right of the charts
+pc.cell(2, DC, "Week").font = B
+for j, (k, _) in enumerate(series):
+    pc.cell(2, DC + 1 + j, k).font = B
+for i in range(3, LAST + 1):
+    pc.cell(i, DC, f"='Weekly Prices'!A{i}").number_format = "dd.mm.yyyy"
+    for j, (k, _) in enumerate(series):
+        col = colof[k]; base = first_ret[k] - 1
+        pc.cell(i, DC + 1 + j, f"=IF(ISNUMBER('Weekly Prices'!{col}{i}),'Weekly Prices'!{col}{i}/'Weekly Prices'!{col}${base}*100,NA())").number_format = "0.0"
+pc.column_dimensions[L(DC)].width = 11
+
+def line_chart(title, keys, colors, anchor):
+    # scatter chart with lines and a date axis: each series uses only the weeks it has data for
+    ch = ScatterChart(); ch.title = title; ch.height = 9.5; ch.width = 22; ch.scatterStyle = "line"
+    d0 = (px.index[0].start_time - pd.Timestamp("1899-12-30")).days
+    d1 = (px.index[-1].start_time - pd.Timestamp("1899-12-30")).days
+    for k, c in zip(keys, colors):
+        j = DC + 1 + [x for x, _ in series].index(k)
+        r1 = first_ret[k] - 1
+        xs = Reference(pc, min_col=DC, min_row=r1, max_row=LAST)
+        ys = Reference(pc, min_col=j, min_row=r1, max_row=LAST)
+        ser = Series(ys, xs, title=k)
+        ser.graphicalProperties.line.solidFill = c; ser.smooth = False; ser.marker.symbol = "none"
+        ser.graphicalProperties.line.width = 28000 if k in ("BIST 100", "S&P 500") else 15000
+        if k in ("BIST 100", "S&P 500"): ser.graphicalProperties.line.dashStyle = "dash"
+        ch.series.append(ser)
+    ch.x_axis.number_format = "mmm yy"; ch.x_axis.scaling.min = d0; ch.x_axis.scaling.max = d1
+    ch.x_axis.majorUnit = 91; ch.x_axis.majorGridlines = None
+    ch.y_axis.title = "Value (start = 100)"; ch.y_axis.majorGridlines = None
+    ch.x_axis.delete = False; ch.y_axis.delete = False; ch.legend.position = "r"
+    ch.x_axis.tickLblPos = "low"
+    pc.add_chart(ch, anchor)
+
+line_chart("Turkish Stocks vs BIST 100 (14.12.2024 = 100)",
+           ["ASELS", "TUPRS", "YKBNK", "AKBNK", "BIMAS", "BIST 100"],
+           ["C00000", "E08A1E", "7030A0", "2E75B6", "5B8C2A", "000000"], "A3")
+line_chart("US Stocks vs S&P 500 (14.12.2024 = 100; SpaceX: IPO = 100)",
+           ["NVDA", "SPCX", "INTC", "S&P 500"],
+           ["5B8C2A", "C00000", "2E75B6", "000000"], "A23")
+
+bc = wb.create_sheet("Beta Charts", 3)
+bc.merge_cells("A1:P1"); bc["A1"] = "Weekly Returns – Stock vs Market (slope of the line = beta)"
+bc["A1"].fill = GREEN; bc["A1"].font = WH; bc["A1"].alignment = Alignment(horizontal="center")
+wret = np.log(px).diff()
+for n, (name, tk, idx) in enumerate(stocks):
+    fr = first_ret[tk]
+    y = wret[tk].iloc[fr - 3:].values; x = wret[idx].iloc[fr - 3:].values
+    beta = np.cov(y, x)[0, 1] / np.var(x, ddof=1)
+    ch = ScatterChart(); ch.title = f"{name}: beta = {beta:.2f}"; ch.style = 13
+    ch.height = 7.5; ch.width = 12.5; ch.legend = None
+    xs = Reference(wr, min_col=[k for k, _ in series].index(idx) + 2, min_row=fr, max_row=LAST)
+    ys = Reference(wr, min_col=[k for k, _ in series].index(tk) + 2, min_row=fr, max_row=LAST)
+    ser = Series(ys, xs, title=name)
+    ser.marker.symbol = "circle"; ser.marker.size = 5
+    col = "1F4E79" if idx == "BIST 100" else "3FA9F5"
+    ser.marker.graphicalProperties.solidFill = col; ser.marker.graphicalProperties.line.solidFill = col
+    ser.graphicalProperties.line.noFill = True
+    ser.trendline = Trendline(trendlineType="linear", dispEq=False, dispRSqr=False)
+    ser.trendline.spPr = None
+    ch.series.append(ser)
+    ch.x_axis.title = f"{idx} weekly return"; ch.y_axis.title = f"{tk} weekly return"
+    ch.x_axis.number_format = "0%"; ch.y_axis.number_format = "0%"
+    ch.x_axis.majorGridlines = None
+    ch.x_axis.delete = False; ch.y_axis.delete = False
+    ch.x_axis.tickLblPos = "low"; ch.y_axis.tickLblPos = "low"
+    bc.add_chart(ch, f"{'A' if n % 2 == 0 else 'I'}{3 + (n // 2) * 16}")
 
 for sh in wb.worksheets:
     sh.page_setup.orientation = "landscape"; sh.page_setup.fitToWidth = 1; sh.page_setup.fitToHeight = 0

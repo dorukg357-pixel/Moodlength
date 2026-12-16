@@ -85,6 +85,26 @@ Soru gelirse: *"It is too small to change the portfolio. We also keep it as a sm
   10Y %31.92 (ters eğri, kısa vadeli bono seçimi için).
 - Hafta 5 ve 8: PV = FV / (1 + r)ⁿ, bononun 75.83 TL fiyatını açıklamak için.
 
+## Madde 6: USD borç ödeme planı (taslak, Excel'de "USD Debt Plan" sayfası)
+
+Rakamlar (14.12.2026): Borç 30,000 $. USD hesabı 11,711 $ (%39). ABD hisseleri 19,320 $
+(NVDA 5,810 $, SPCX 5,731 $, INTC 7,779 $). Toplam USD varlık 31,031 $ (%103). Fazla 1,031 $.
+ABD hisseleri %5.3 düşerse fazla biter. -%10'da 901 $ açık (46,152 TL), -%30'da 4,765 $ açık (244,118 TL).
+Yedek: TL mevduat 500,000 TL ≈ 9,759 $ (bugünkü kurla).
+
+Taslak cevaplar (sade İngilizce):
+- **Do we have enough USD now?** On paper, yes. Our USD assets are 31,031 $, which is 103% of the debt.
+  But only 11,711 $ (39%) is cash. The rest, 19,320 $, is in US stocks, and their value can fall.
+- **How will we pay?** We keep the 11,711 $ in the USD account. Before 6 May 2027 we sell our
+  US stocks and receive USD directly. Together this gives about 31,000 $.
+- **Which security will be sold for USD?** Our US stocks: NVIDIA, SpaceX and Intel. They are already
+  in USD, so we do not need to convert TL. We need 18,289 $ from them, almost all of their value.
+- **Will we buy USD later?** Only if US stocks fall more than 5.3%. Then we buy the missing USD with
+  the TL time deposit (500,000 TL ≈ 9,759 $). This covers the gap even if US stocks fall 30%.
+- **Why this plan protects us:** Our debt is in USD and most of the money for it is already in USD.
+  If the TL loses value, our USD assets gain value in TL too.
+- **Future expectations:** kullanıcının kendi beklentileri eklenecek.
+
 ## Kalan ödev maddeleri
 
 - Madde 4: Hisselerin finansal oran analizi (4. hafta slaytları bekleniyor).

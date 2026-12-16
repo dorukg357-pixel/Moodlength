@@ -228,6 +228,71 @@ bar.x_axis.delete = False; bar.y_axis.delete = False
 bar.height = 9; bar.width = 17
 wb_.add_chart(bar, "J4")
 
+# =====================================================================
+# Sheet 3: USD Debt Plan (item 6)
+# =====================================================================
+ud = wb.create_sheet("USD Debt Plan", 2)
+BP = "'Beginning Portfolio'!"
+ud.merge_cells("A1:E1"); ud["A1"] = "USD Debt Payment Plan – due 06.05.2027"
+ud["A1"].fill = GREEN; ud["A1"].font = WH; ud["A1"].alignment = Alignment(horizontal="center")
+ud["A3"] = "Debt to pay on 06.05.2027 ($)"; ud["D3"] = f"={BP}$C$4"; ud["D3"].number_format = NUM
+ud["A4"] = "USD/TRY on 14.12.2026"; ud["D4"] = f"={BP}$C$2"; ud["D4"].number_format = "#,##0.0000"
+ud["A5"] = "Days left until payment"; ud["D5"] = "=DATE(2027,5,6)-DATE(2026,12,14)"; ud["D5"].number_format = "0"
+for c in ("A3", "A4", "A5"): ud[c].font = B
+
+def header(row, labels):
+    for i, x in enumerate(labels, 1):
+        c = ud.cell(row, i, x); c.font = B; c.border = Border(top=thin, bottom=med)
+        c.alignment = Alignment(horizontal="left" if i == 1 else "center")
+
+# USD assets today
+header(7, ["USD assets on 14.12.2026", "Quantity", "Price ($)", "Value ($)", "% of debt"])
+usd_src = [("USD bank account", "USD bank account", None),
+           ("NVIDIA (NVDA)", "NVIDIA (NVDA)", "C"), ("SpaceX (SPCX)", "SpaceX (SPCX)", "C"),
+           ("Intel (INTC)", "Intel (INTC)", "C")]
+r = 8
+for label, name, pcol in usd_src:
+    ar = asset_rows[name]
+    ud.cell(r, 1, label)
+    ud.cell(r, 2, f"={BP}E{ar}").number_format = "#,##0"
+    ud.cell(r, 3, f"={BP}C{ar}" if pcol else 1).number_format = "#,##0.00"
+    ud.cell(r, 4, f"=B{r}*C{r}").number_format = NUM
+    ud.cell(r, 5, f"=D{r}/$D$3").number_format = "0.0%"
+    r += 1
+TU = r
+ud.cell(TU, 1, "Total USD assets"); ud.cell(TU, 4, f"=SUM(D8:D{TU-1})").number_format = NUM
+ud.cell(TU, 5, f"=D{TU}/$D$3").number_format = "0.0%"
+ud.cell(TU + 1, 1, "Surplus (+) / shortfall (–)"); ud.cell(TU + 1, 4, f"=D{TU}-$D$3").number_format = NUM
+ud.cell(TU + 2, 1, "USD still needed after the bank account"); ud.cell(TU + 2, 4, "=$D$3-D8").number_format = NUM
+ud.cell(TU + 3, 1, "US stock drop that ends the surplus"); ud.cell(TU + 3, 4, f"=D{TU+1}/SUM(D9:D{TU-1})").number_format = "0.0%"
+for rr in range(TU, TU + 4):
+    for col in range(1, 6):
+        ud.cell(rr, col).font = B
+        if rr == TU: ud.cell(rr, col).border = Border(top=med)
+for col in range(1, 6): ud.cell(TU + 3, col).border = Border(bottom=med)
+
+# Scenarios: what if US stocks fall before May?
+S0 = TU + 6
+header(S0, ["If US stocks change by", "US stocks ($)", "Total USD ($)", "Surplus / shortfall ($)", "TL needed to buy missing USD"])
+for k, chg in enumerate([-0.30, -0.20, -0.10, 0, 0.10], S0 + 1):
+    c = ud.cell(k, 1, chg); c.number_format = "+0%;-0%;0%"; c.alignment = Alignment(horizontal="left"); c.fill = YELLOW
+    ud.cell(k, 2, f"=SUM($D$9:$D${TU-1})*(1+A{k})").number_format = NUM
+    ud.cell(k, 3, f"=$D$8+B{k}").number_format = NUM
+    ud.cell(k, 4, f"=C{k}-$D$3").number_format = NUM
+    ud.cell(k, 5, f"=MAX(0,-D{k})*$D$4").number_format = NUM
+SE = S0 + 5
+for col in range(1, 6): ud.cell(SE, col).border = Border(bottom=med)
+
+# Backup source
+B0 = SE + 3
+header(B0, ["Backup source", "Value (TL)", "", "Value ($) at 51.2330", ""])
+dep = asset_rows["TL time deposit (32 days)"]
+ud.cell(B0 + 1, 1, "TL time deposit (32 days)")
+ud.cell(B0 + 1, 2, f"={BP}F{dep}").number_format = NUM
+ud.cell(B0 + 1, 4, f"=B{B0+1}/$D$4").number_format = NUM
+for col in range(1, 6): ud.cell(B0 + 1, col).border = Border(bottom=med)
+for col, w in zip("ABCDE", [40, 14, 14, 22, 28]): ud.column_dimensions[col].width = w
+
 
 for sh in wb.worksheets:
     sh.page_setup.orientation = "landscape"; sh.page_setup.fitToWidth = 1; sh.page_setup.fitToHeight = 0

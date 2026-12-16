@@ -5,8 +5,6 @@ from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.chart import PieChart, BarChart, Reference
 from openpyxl.chart.label import DataLabelList, DataLabel
 from openpyxl.chart.series import DataPoint
-from openpyxl.chart.text import RichText
-from openpyxl.drawing.text import Paragraph, ParagraphProperties, CharacterProperties
 from openpyxl.utils import get_column_letter as L
 
 D = "/tmp/claude-0/s/955201227762/scratchpad/data/"
@@ -306,12 +304,12 @@ for c in range(1, 21): rp.column_dimensions[L(c)].width = 10
 cats_rp = [("Turkish stock (BIST)", "1F4E79"), ("Foreign stock (US)", "3FA9F5"), ("Bond", "5B8C2A"),
            ("Short-term investments", "F2C200"), ("Precious metals", "E08A1E")]
 sr = {k: f"{BP}$B${v}" for k, v in sub_rows.items()}
-ours = [f"={sr['Turkish stocks (BIST)']}", f"={sr['US stocks']}", "=0",
+ours = [f"={sr['Turkish stocks (BIST)']}", f"={sr['US stocks']}", None,
         f"={sr['TL fixed income']}+{sr['Foreign currency (USD)']}+{sr['Cash']}",
         f"={sr['Precious metals']}"]
-profiles = [("Conservative", [.14, .06, .50, .30, 0]), ("Our portfolio", ours),
-            ("Balanced", [.35, .15, .40, .10, 0]), ("Growth", [.49, .21, .25, .05, 0]),
-            ("Aggressive", [.60, .25, .15, 0, 0])]
+profiles = [("Conservative", [.14, .06, .50, .30, None]), ("Our portfolio", ours),
+            ("Balanced", [.35, .15, .40, .10, None]), ("Growth", [.49, .21, .25, .05, None]),
+            ("Aggressive", [.60, .25, .15, None, None])]  # None = empty cell (0%, no slice)
 T0 = 20  # table under the charts
 rp.merge_cells(start_row=T0, start_column=1, end_row=T0, end_column=4)
 rp.cell(T0, 1, "Asset class").font = B
@@ -344,14 +342,10 @@ for j, (pname, _) in enumerate(profiles):
     for i, (_, color) in enumerate(cats_rp):
         pt = DataPoint(idx=i); pt.graphicalProperties.solidFill = color
         pt.graphicalProperties.line.solidFill = "FFFFFF"; s_.dPt.append(pt)
-    s_.dLbls = DataLabelList(); s_.dLbls.showVal = True; s_.dLbls.numFmt = "0%;;"  # hide 0% slices
-    for a in ("showPercent", "showCatName", "showSerName", "showLegendKey"): setattr(s_.dLbls, a, False)
-    def _txt(color):
-        return RichText(p=[Paragraph(pPr=ParagraphProperties(defRPr=CharacterProperties(sz=1000, b=True, solidFill=color)), endParaRPr=CharacterProperties())])
-    s_.dLbls.txPr = _txt("FFFFFF")  # white labels on dark slices
-    s_.dLbls.dLbl = [DataLabel(idx=i, numFmt="0%;;", showVal=True, showPercent=False, showCatName=False,
-                               showSerName=False, showLegendKey=False, txPr=_txt("262626"))
-                     for i in (1, 3)]  # dark labels on the light slices (US stock, short-term)
+    # same simple label setup as the main pie chart; zero classes are empty cells, so they get no slice or label
+    s_.dLbls = DataLabelList(); s_.dLbls.showPercent = True; s_.dLbls.showVal = False
+    s_.dLbls.showCatName = False; s_.dLbls.showSerName = False; s_.dLbls.showLegendKey = False
+    s_.dLbls.numFmt = "0%"; s_.dLbls.dLblPos = "outEnd"
     pc_.height = 7.5; pc_.width = 7.6
     rp.add_chart(pc_, f"{L(1 + 4 * j)}3")
 

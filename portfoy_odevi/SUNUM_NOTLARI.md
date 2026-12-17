@@ -126,7 +126,17 @@ Taslak cevaplar (sade İngilizce):
   the TL time deposit (500,000 TL ≈ 9,759 $). This covers the gap even if US stocks fall 30%.
 - **Why this plan protects us:** Our debt is in USD and most of the money for it is already in USD.
   If the TL loses value, our USD assets gain value in TL too.
-- **Future expectations:** kullanıcının kendi beklentileri eklenecek.
+- **Future expectations:**
+  - We expect the USD to rise against the TL. This is why we hold USD now instead of buying it
+    later. Our USD assets already cover 103% of the debt.
+  - We hold gold and silver for protection, not for quick profit.
+  - We expect our stocks to rise. If our US stocks rise, we will have more than enough USD for the debt.
+  - If the USD rises, the TL deposit buys fewer dollars. It still covers the worst case: if US stocks
+    fall 30%, we need 4,765 $. The deposit can cover this unless USD/TRY goes above about 105
+    (today: 51.23).
+
+Kontrol: Kullanıcının beklentileri (dolar yükselir, altın/gümüş koruma, hisseler yükselir) USD borç
+planıyla çelişmiyor.
 
 ## Kalan ödev maddeleri
 

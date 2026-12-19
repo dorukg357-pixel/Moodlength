@@ -142,5 +142,8 @@ planıyla çelişmiyor.
 
 - Madde 4: Hisselerin finansal oran analizi (4. hafta slaytları bekleniyor).
 - Madde 5: Bitiş portföyü tablosu (28.12.2026 fiyatlarıyla).
-- Madde 6: 30,000 USD borcun ödeme planı (06.05.2027).
+  - Al-tut: 14.12'de alınan aynı adetler, 28.12 fiyatlarıyla yeniden değerlenecek (ara dönemde işlem yok).
+  - Alış fiyatları kontrol edildi (19.12): 8 hisse Yahoo 14.12 kapanışıyla birebir aynı. Kur/altın/gümüş banka satış fiyatı, Yahoo'dan biraz farklı; kullanıcı kararı: fark önemsiz, değiştirilmedi.
+  - 28.12'de bitiş fiyatları Yahoo'dan çekilecek (hisseler, USD/TRY, gram altın = GC=F×kur/31.1035, gram gümüş = SI=F×kur/31.1035). Bono fiyatı ve mevduat faizi kullanıcıdan alınacak.
+  - Excel'e "Ending Portfolio" sayfası: başlangıç/bitiş yan yana, varlık bazında kâr/zarar ve toplam getiri.
 - Sunum (PPT): 29.12.2026 saat 20:00'ye kadar teslim.

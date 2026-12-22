@@ -147,3 +147,26 @@ planıyla çelişmiyor.
   - 28.12'de bitiş fiyatları Yahoo'dan çekilecek (hisseler, USD/TRY, gram altın = GC=F×kur/31.1035, gram gümüş = SI=F×kur/31.1035). Bono fiyatı ve mevduat faizi kullanıcıdan alınacak.
   - Excel'e "Ending Portfolio" sayfası: başlangıç/bitiş yan yana, varlık bazında kâr/zarar ve toplam getiri.
 - Sunum (PPT): 29.12.2026 saat 20:00'ye kadar teslim.
+
+## Sunum akışı (taslak, 22.12.2026)
+
+| # | Slayt başlığı | İçerik | Madde | Durum |
+|---|---|---|---|---|
+| 1 | Portfolio Term Paper | Başlık, isim, ders, 29.12.2026 | – | Hazır |
+| 2 | Our Company and Our Task | Freight forwarder, 7,000,000 TL (14.12.2026), 30,000 $ borç (06.05.2027), dönem 14–28.12 | – | Hazır |
+| 3 | Our Goals | Riski dağıtmak, USD borcu güvenceye almak, makul getiri | 1 | Kullanıcı gerekçesi |
+| 4 | Risk and Diversification | Sistematik / sistematik olmayan risk, çeşitlendirme nasıl yapıldı | 1 | Metin yazılacak |
+| 5 | Beginning Portfolio – 14.12.2026 | Pasta grafik | 2 | Hazır |
+| 6 | Where Is Our Portfolio? | 5 risk profili grafiği | 2 | Hazır (gerekçe: bono yok, %20 altın/gümüş) |
+| 7 | Portfolio Table – 14.12.2026 | Alış fiyatları, adetler, değerler | 3 | Hazır |
+| 8 | Why These Assets? | Bono/mevduat, USD, altın/gümüş, hisse seçimleri + son gelişmeler | 1 | Kullanıcı gerekçesi |
+| 9 | How We Calculated Beta | Yöntem slaytı | 1 | Metin hazır |
+| 10 | Stock Betas | Beta grafiği, ortalama 1.37 | 1 | Hazır |
+| 11–12 | Financial Ratios | Hisselerin oran analizi (1–2 slayt) | 4 | Slayt bekleniyor |
+| 13 | Ending Portfolio – 28.12.2026 | Bitiş tablosu | 5 | 28.12 |
+| 14 | Gain / Loss | Başlangıç-bitiş karşılaştırması | 5 | 28.12 |
+| 15 | Paying the USD Debt | USD varlıklar %103, satılacak hisseler | 6 | Hazır |
+| 16 | What If US Stocks Fall? | Senaryo tablosu, yedek TL mevduat | 6 | Hazır |
+| 17 | Future Expectations | Dolar, altın/gümüş, hisseler | 6 | Hazır |
+| 18 | Conclusion | 3–4 madde özet | – | Sonda |
+| Ek | Appendix | Küsurat/nakit tablosu, haftalık veri | 3 / 1 | Hazır (soru gelirse) |

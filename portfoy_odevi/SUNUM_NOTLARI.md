@@ -1,5 +1,24 @@
 # Sunum notları (sunumu hazırlarken kullanılacak)
 
+## GÜNCEL DURUM (22.12.2026)
+
+Sunum hazır: `Portfolio_Term_Paper.pptx` (22 slayt, konuşma notları dahil) + PDF. Tek kalan: 28.12 bitiş fiyatları.
+
+28.12 kapanışından sonra (ABD kapanışı TR saatiyle 29.12 00:00) `portfoy_odevi` içinde:
+
+    python3 scripts/update_end.py 2026-12-28 --final
+    NODE_PATH=<pptxgenjs kurulu node_modules> scripts/build_all.sh
+
+Bu, Excel'i, sunumu ve PDF'i yeniler, "INTERIM" etiketlerini kaldırır. DİKKAT: PPT elle değiştirildiyse
+build_all üzerine yazar; önce değişiklikleri (isim dahil) scripts/deck.js içine taşı.
+
+- 9-10. hafta slaytları geldi: beta = regresyon eğimi, piyasa = BIST 100, portföy betası = ağırlıklı ortalama. Yöntemimiz aynı.
+- Beta düzeltmesi: son hafta verisi 15.12 kapanışıydı, 14.12 kapanışı yapıldı (ortalama 1.37 -> 1.38).
+- Oranlar (madde 4): 4. hafta slaytı hâlâ yok; formüller dersin kitabından (Gitman & Zutter). Slayt gelirse karşılaştır.
+- Bono: %40.65 bileşik faizle bugünkü değer. Mevduat: %38.5, vergi öncesi. Altın/gümüş/kur: 14.12 fiyatı x Yahoo değişimi
+  (altın/gümüş için Şubat/Mart 2027 vadeli kontratı; iki tarihte aynı kontrat).
+- "Why" slaytlarındaki gerekçeler taslak; kullanıcı onaylamalı.
+
 Sunum ve tüm grafikler **sade, basit İngilizce** olacak.
 Bilgi kaynağı olarak sadece dersin slaytları kullanılacak. Risk and Return (10. hafta) ve
 Ratio Analysis (4. hafta) slaytları hoca yükleyince gelecek; beta ve oranlar onlara göre kontrol edilecek.
@@ -41,7 +60,7 @@ Slaytta olacaklar:
    `=SLOPE(stock returns, index returns)`.
 5. **Average beta** = weighted by the value of each stock in the stock portfolio.
 6. Küçük bir örnek tablo: ASELSAN ve BIST 100 için 2–3 haftalık fiyat → getiri.
-7. **Result:** Stock portfolio average beta = **1.37** (Turkish stocks 1.02, US stocks 1.90).
+7. **Result:** Stock portfolio average beta = **1.38** (Turkish stocks 1.02, US stocks 1.92).
 
 Kısa yöntem cümlesi (beta slaytında da kullanılabilir):
 > "Betas are calculated from 2 years of weekly returns (14.12.2024 – 14.12.2026). Turkish stocks
@@ -56,12 +75,12 @@ Beta değerleri (2 yıllık haftalık, basit getiri):
 | BİM | 0.96 |
 | Yapı Kredi | 1.30 |
 | Akbank | 1.32 |
-| SpaceX | 1.43 |
-| NVIDIA | 2.06 |
+| SpaceX | 1.50 |
+| NVIDIA | 2.05 |
 | Intel | 2.13 |
 | Turkish stocks average | 1.02 |
-| US stocks average | 1.90 |
-| Stock portfolio average | 1.37 |
+| US stocks average | 1.92 |
+| Stock portfolio average | 1.38 |
 
 Yorum dili: β > 1 "more volatile than the market", β < 1 "less volatile than the market".
 R², "aggressive/defensive" sınırları ve "whole portfolio beta" kullanılmayacak (derste yok).
@@ -161,7 +180,7 @@ planıyla çelişmiyor.
 | 7 | Portfolio Table – 14.12.2026 | Alış fiyatları, adetler, değerler | 3 | Hazır |
 | 8 | Why These Assets? | Bono/mevduat, USD, altın/gümüş, hisse seçimleri + son gelişmeler | 1 | Kullanıcı gerekçesi |
 | 9 | How We Calculated Beta | Yöntem slaytı | 1 | Metin hazır |
-| 10 | Stock Betas | Beta grafiği, ortalama 1.37 | 1 | Hazır |
+| 10 | Stock Betas | Beta grafiği, ortalama 1.38 | 1 | Hazır |
 | 11–12 | Financial Ratios | Hisselerin oran analizi (1–2 slayt) | 4 | Slayt bekleniyor |
 | 13 | Ending Portfolio – 28.12.2026 | Bitiş tablosu | 5 | 28.12 |
 | 14 | Gain / Loss | Başlangıç-bitiş karşılaştırması | 5 | 28.12 |

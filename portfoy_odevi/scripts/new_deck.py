@@ -259,31 +259,56 @@ def sheet_rows(name):
     return wb[name]
 
 
+def icon(slide, name, cx, cy, d, fill, label=None, size=14):
+    """Round badge with an icon, centred on (cx, cy)."""
+    c = slide.shapes.add_shape(MSO_SHAPE.OVAL, Inches(cx - d / 2), Inches(cy - d / 2), Inches(d), Inches(d))
+    c.name = f"Badge {label or name}"
+    c.fill.solid(); c.fill.fore_color.rgb = rgb(fill); c.line.fill.background(); flat(c)
+    k = d * 0.52
+    pic = slide.shapes.add_picture(os.path.join(os.path.dirname(__file__), "..", "data", "icons", name + ".png"),
+                                   Inches(cx - k / 2), Inches(cy - k / 2), Inches(k), Inches(k))
+    pic.name = f"Icon {label or name}"
+    if label:
+        text(slide, cx - 0.75, cy + d / 2, 1.5, 0.36, [label], size, NAVY)
+
+
 def risks():
-    s = content("Systematic and Unsystematic Risk")
+    s = content("Risk and Diversification")
     groups, _ = read_portfolio("Beginning Portfolio")
-    st = [x for c, _, rows in groups if "stocks" in c for x in rows]
+    g = {c: rows for c, _, rows in groups}
+    st = g["Turkish stocks (BIST)"] + g["US stocks"]
     beta = next(q[5].value for q in sheet_rows("Beta").iter_rows() if q[0].value == "Stock portfolio average")
-    w, y, h = 5.67, 1.6, 5.15
-    data = [("Unsystematic risk", "Risk of one company", "Example: a bad profit report",
-             "Diversification can remove it",
-             [(str(len(st)), "stocks in 2 countries"), (f"{max(x[1] for x in st):.2%}", "in our largest stock")]),
-            ("Systematic risk", "Risk of the whole market", "Example: war, inflation",
-             "Diversification cannot remove it",
-             [(f"{beta:.2f}", "average beta of our stocks"), (f"{sum(x[1] for x in st):.2%}", "of our money is in stocks")])]
-    for i, (name, what, ex, div, stats) in enumerate(data):
-        x = 0.8 + i * (w + 0.4)
+    w, y, h, x1, x2 = 5.67, 1.6, 3.55, 0.8, 6.87
+    for x, name in ((x1, "Diversification"), (x2, "Market risk")):
         box(s, x, y, w, h, "FFFFFF", f"Box {name}", PALE)
-        text(s, x, y + 0.2, w, 0.6, [name], 30, NAVY, True)
-        text(s, x, y + 0.85, w, 0.5, [what], 22, BLUE)
-        text(s, x, y + 1.33, w, 0.5, [ex], 20, BLUE)
-        box(s, x + 0.3, y + 2.1, w - 0.6, 0.7, PALE, f"Band {name}")
-        text(s, x + 0.3, y + 2.17, w - 0.6, 0.56, [div], 22, NAVY, True)
-        text(s, x, y + 2.98, w, 0.45, ["In our portfolio"], 18, BLUE)
+        text(s, x, y + 0.1, w, 0.55, [name], 26, NAVY, True)
+    # left picture: our stocks, one badge for each company
+    IC = {"ASELS": ("shield-halved", "ASELSAN"), "TUPRS": ("gas-pump", "TÜPRAŞ"), "YKBNK": ("building-columns", "Yapı Kredi"),
+          "AKBNK": ("building-columns", "Akbank"), "BIMAS": ("cart-shopping", "BİM"),
+          "NVDA": ("microchip", "NVIDIA"), "SPCX": ("rocket", "SpaceX"), "INTC": ("microchip", "Intel")}
+    for land, rows, cy in (("Turkey", g["Turkish stocks (BIST)"], y + 1.35), ("USA", g["US stocks"], y + 2.72)):
+        text(s, x1 + 0.08, cy - 0.25, 0.95, 0.5, [land], 18, BLUE, True)
+        for k, r in enumerate(rows):
+            ic, label = IC[r[0].split("(")[1][:-1]]
+            icon(s, ic, x1 + 1.45 + k * 0.9, cy, 0.7, PALE, label, 12)
+    # right picture: war and inflation push the whole market down
+    pts = [(0.4, 1.55), (0.85, 1.3), (1.2, 1.5), (1.65, 1.15), (2.1, 1.4), (2.5, 1.2), (3.0, 1.95), (3.35, 1.75), (3.9, 2.5), (4.3, 2.35), (5.2, 3.2)]
+    fb = s.shapes.build_freeform(Inches(x2 + pts[0][0]), Inches(y + pts[0][1]), scale=1.0)
+    fb.add_line_segments([(Inches(x2 + a), Inches(y + b)) for a, b in pts[1:]], close=False)
+    ln = fb.convert_to_shape(); ln.name = "Falling market"; flat(ln)
+    ln.fill.background(); ln.line.color.rgb = rgb("C0392B"); ln.line.width = Pt(4.5)
+    ln.line._get_or_add_ln().append(parse_xml('<a:tailEnd xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" type="triangle" w="med" len="med"/>'))
+    icon(s, "jet-fighter", x2 + 1.35, y + 2.45, 1.05, NAVY, "War", 18)
+    icon(s, "money-bill-trend-up", x2 + 4.45, y + 1.3, 1.05, NAVY, "Inflation", 18)
+    # numbers under the pictures
+    left = [(f"{len(st)} stocks", "in 2 countries"), (f"{max(r[1] for r in st):.2%}", "maximum in one stock")]
+    right = [(f"{beta:.2f}", "average beta of our stocks"), (f"{sum(r[1] for r in st):.2%}", "of our money is in stocks")]
+    for x, stats in ((x1, left), (x2, right)):
         for k, (big, small) in enumerate(stats):
-            xx = x + 0.2 + k * (w - 0.4) / 2
-            text(s, xx, y + 3.42, (w - 0.4) / 2, 0.85, [big], 40, NAVY, True)
-            text(s, xx, y + 4.27, (w - 0.4) / 2, 0.5, [small], 16, BLUE)
+            xx, ww = x + k * (w + 0.2) / 2, (w - 0.2) / 2
+            box(s, xx, 5.35, ww, 1.4, PALE, f"Number box {small}")
+            text(s, xx, 5.42, ww, 0.75, [big], 34, NAVY, True)
+            text(s, xx, 6.15, ww, 0.45, [small], 16, NAVY)
 
 
 def profiles():

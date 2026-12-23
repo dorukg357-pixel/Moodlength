@@ -43,7 +43,7 @@ A = [
    ("TL time deposit (32 days)", 1, "TRY", 500000, "Example rate: Akbank 32-day deposit, 38.50% (6.12.2026)."),
  ]),
  ("Foreign currency (USD)", [
-   ("USD bank account", 1, "USD", 11711, "Saved for the 30,000 USD debt."),
+   ("USD bank account", 11921.1881, "USD", 1, "Saved for the 30,000 USD debt. All money left after the other purchases."),
  ]),
  ("Precious metals", [
    ("Gold (gram)", 6058.00, "TRY", 165.07, "Grand Bazaar gram gold price, 14.12.2026."),
@@ -61,9 +61,6 @@ A = [
    ("SpaceX (SPCX)", 146.95, "USD", 39, "Nasdaq closing price 14.12.2026 (USD)."),
    ("Intel (INTC)", 51.86, "USD", 150, "Closing price 14.12.2026 (USD)."),
  ]),
- ("Cash", [
-   ("TL cash (leftover)", 1, "TRY", 10768.57, "Money left after buying whole shares."),
- ]),
 ]
 r = HR + 1; first_row = r; sub_rows = {}; asset_rows = {}
 # total row position is needed for % formulas -> compute it first
@@ -75,7 +72,7 @@ for cat, items in A:
     r += 1; start = r
     for name, price, cur, qty, note in items:
         ws.cell(r, 1, name).alignment = Alignment(indent=2)
-        ws.cell(r, 3, price).number_format = PRICE
+        ws.cell(r, 3, price).number_format = NUM if name == "USD bank account" else PRICE
         ws.cell(r, 4, cur).alignment = Alignment(horizontal="center")
         ws.cell(r, 5, qty).number_format = "#,##0.##"
         ws.cell(r, 6, f'=ROUND(C{r}*E{r}*IF(D{r}="USD",{FX},1),2)').number_format = NUM
@@ -105,7 +102,7 @@ ws["I6"] = "Category"; ws["J6"] = "Value (TL)"; ws["K6"] = "%"
 for c in ("I6", "J6", "K6"): ws[c].font = B; ws[c].border = Border(bottom=med)
 # same slice order and colours as the example graph in the assignment; the short-term investments are shades of yellow
 PIE = [("Turkish stocks (BIST)", "1F4E79"), ("TL fixed income", "F2C200"), ("Foreign currency (USD)", "FFE27A"),
-       ("Cash", "FFF3C4"), ("Precious metals", "E08A1E"), ("US stocks", "3FA9F5")]
+       ("Precious metals", "E08A1E"), ("US stocks", "3FA9F5")]
 assert {c for c, _ in PIE} == set(sub_rows)
 for i, (cat, rr) in enumerate([(c, sub_rows[c]) for c, _ in PIE], 7):
     ws.cell(i, 9, cat); ws.cell(i, 10, f"=F{rr}").number_format = NUM
@@ -128,7 +125,6 @@ for i, cc in enumerate(cols):
 s.dLbls = DataLabelList(); s.dLbls.showPercent = True; s.dLbls.showVal = False
 s.dLbls.showCatName = False; s.dLbls.showSerName = False; s.dLbls.showLeaderLines = True
 s.dLbls.dLblPos = "outEnd"; s.dLbls.numFmt = "0.00%"; s.dLbls.showLegendKey = False
-s.dLbls.dLbl = [DataLabel(idx=3, showVal=False, showPercent=False, showCatName=False, showSerName=False, showLegendKey=False)]  # hide the tiny 0.15% cash label
 pie.legend.position = "b"; pie.height = 11; pie.width = 15
 ws.add_chart(pie, f"I{last + 3}")
 
@@ -255,7 +251,7 @@ def header(row, labels):
 
 # USD assets today
 header(7, ["USD assets on 14.12.2026", "Quantity", "Price ($)", "Value ($)", "% of debt"])
-usd_src = [("USD bank account", "USD bank account", None),
+usd_src = [("USD bank account", "USD bank account", "C"),
            ("NVIDIA (NVDA)", "NVIDIA (NVDA)", "C"), ("SpaceX (SPCX)", "SpaceX (SPCX)", "C"),
            ("Intel (INTC)", "Intel (INTC)", "C")]
 r = 8
@@ -313,7 +309,7 @@ cats_rp = [("Turkish stock (BIST)", "1F4E79"), ("Bond", "5B8C2A"), ("Short-term 
            ("Precious metals", "E08A1E"), ("Foreign stock (US)", "3FA9F5")]  # order of the example graph
 sr = {k: f"{BP}$B${v}" for k, v in sub_rows.items()}
 ours = [f"={sr['Turkish stocks (BIST)']}", None,
-        f"={sr['TL fixed income']}+{sr['Foreign currency (USD)']}+{sr['Cash']}",
+        f"={sr['TL fixed income']}+{sr['Foreign currency (USD)']}",
         f"={sr['Precious metals']}", f"={sr['US stocks']}"]
 profiles = [("Conservative", [.14, .50, .30, None, .06]), ("Our portfolio", ours),
             ("Balanced", [.35, .40, .10, None, .15]), ("Growth", [.49, .25, .05, None, .21]),
@@ -454,8 +450,8 @@ for cat, items in A:
         tk = KEY.get(name) or (name.split("(")[-1].rstrip(")") if name.split("(")[-1].rstrip(")") in EP["price"] else None)
         if name.startswith("Treasury"): v = "=ROUND(100/(1+$C$4)^((DATE(2027,10,6)-$C$2)/365),2)"
         elif name.startswith("TL time"): v = "=1+$C$5*($C$2-DATE(2026,12,14))/365"
-        else: v = EP["price"][tk] if tk else 1
-        x = en.cell(rr, 3, v); x.number_format = "0.0000" if name.startswith("TL time") else PRICE
+        else: v = EP["price"][tk] if tk else f"={BP}C{b}"
+        x = en.cell(rr, 3, v); x.number_format = "0.0000" if name.startswith("TL time") else NUM if name == "USD bank account" else PRICE
         if tk: x.fill = YELLOW
         en.cell(rr, 4, cur).alignment = Alignment(horizontal="center")
         en.cell(rr, 5, f"={BP}E{b}").number_format = "#,##0.##"
@@ -485,7 +481,7 @@ for i, (cat, rr) in enumerate(sub_rows.items(), 8):
     en.cell(i, 11, cat); en.cell(i, 12, f"=H{rr+OFF}").number_format = "+#,##0;-#,##0;0"
 en.column_dimensions["K"].width = 24; en.column_dimensions["L"].width = 16
 gb = BarChart(); gb.type = "col"; gb.style = 10; gb.title = f"Gain / Loss by Category – {EDS}"
-gb.add_data(Reference(en, min_col=12, min_row=7, max_row=13), titles_from_data=True); gb.set_categories(Reference(en, min_col=11, min_row=8, max_row=13))
+gb.add_data(Reference(en, min_col=12, min_row=7, max_row=7 + len(sub_rows)), titles_from_data=True); gb.set_categories(Reference(en, min_col=11, min_row=8, max_row=7 + len(sub_rows)))
 gb.legend = None; gb.gapWidth = 60; gb.x_axis.delete = False; gb.y_axis.delete = False; gb.x_axis.tickLblPos = "low"
 gs = gb.series[0]; gs.graphicalProperties.solidFill = "1F4E79"; gs.invertIfNegative = False
 gs.dLbls = DataLabelList(); gs.dLbls.showVal = True

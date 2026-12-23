@@ -1,16 +1,21 @@
 # Sunum notları (sunumu hazırlarken kullanılacak)
 
-## GÜNCEL DURUM (22.12.2026)
+## GÜNCEL DURUM (23.12.2026)
 
-Sunum hazır: `Portfolio_Term_Paper.pptx` (22 slayt, konuşma notları dahil) + PDF. Tek kalan: 28.12 bitiş fiyatları.
+**YENİ SUNUM:** `Term_Paper_Slides.pptx` (scripts/new_deck.py), kullanıcıyla slayt slayt yapılıyor.
+Eski `Portfolio_Term_Paper.pptx/.pdf` ve `Speech.pdf` beğenilmedi, KULLANILMIYOR, rakamları da eski.
+
+**23.12 değişikliği:** Artan 10,768.57 TL artık ayrı "Cash" değil, USD hesabında (210.19 $).
+USD hesabı 11,921.19 $ = 610,758.23 TL (%8.73). Toplam USD varlık 31,241 $ (%104.1), fazla 1,241 $,
+ABD hisseleri %6.4 düşerse biter. -%10: 691 $ açık (35,384 TL); -%30: 4,555 $ açık (233,350 TL).
+Hesaptan sonra gereken: 18,079 $. Aşağıdaki eski rakamlarda (11,711 $, 31,031 $, %5.3, "TL cash") bunlar geçerli.
 
 28.12 kapanışından sonra (ABD kapanışı TR saatiyle 29.12 00:00) `portfoy_odevi` içinde:
 
     python3 scripts/update_end.py 2026-12-28 --final
-    NODE_PATH=<pptxgenjs kurulu node_modules> scripts/build_all.sh
+    scripts/build_all.sh
 
-Bu, Excel'i, sunumu ve PDF'i yeniler, "INTERIM" etiketlerini kaldırır. DİKKAT: PPT elle değiştirildiyse
-build_all üzerine yazar; önce değişiklikleri (isim dahil) scripts/deck.js içine taşı.
+DİKKAT: PPT elle değiştirildiyse build_all üzerine yazar; önce değişiklikleri scripts/new_deck.py içine taşı.
 
 - 9-10. hafta slaytları geldi: beta = regresyon eğimi, piyasa = BIST 100, portföy betası = ağırlıklı ortalama. Yöntemimiz aynı.
 - Beta düzeltmesi: son hafta verisi 15.12 kapanışıydı, 14.12 kapanışı yapıldı (ortalama 1.37 -> 1.38).

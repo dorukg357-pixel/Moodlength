@@ -170,7 +170,7 @@ def beginning():
     groups, total = read_portfolio("Beginning Portfolio")
     n = sum(len(g[2]) for g in groups) + 2
     cols = [2.6, 3.3, 1.45, 1.5, 1.7, 1.183]
-    g = s.shapes.add_table(n, 6, Inches(0.8), Inches(1.45), Inches(sum(cols)), Inches(0.32 * n))
+    g = s.shapes.add_table(n, 6, Inches(0.8), Inches(1.45), Inches(sum(cols)), Inches(0.335 * n))
     g.name = "Beginning portfolio table"
     tb = g.table
     g._element.graphic.graphicData.tbl.tblPr.find(qn("a:tableStyleId")).text = "{2D5ABB26-0587-4C30-8999-92F81FD0307C}"
@@ -178,17 +178,17 @@ def beginning():
     for i, w in enumerate(cols):
         tb.columns[i].width = Inches(w)
     for r in tb.rows:
-        r.height = Inches(0.32)
+        r.height = Inches(0.335)
     for i, h in enumerate(["Category", "Investment", "Price", "Quantity", "Value (TL)", "%"]):
         cell(tb.cell(0, i), h, 14, "FFFFFF", True, PP_ALIGN.LEFT if i < 2 else PP_ALIGN.RIGHT, NAVY, NAVY)
     y = 1
     for k, (cat, share, rows) in enumerate(groups):
         fill, y0 = ("FFFFFF", "EEF5FB")[k % 2], y
         for name, sh, price, cur, qty, val in rows:
-            unit = name.startswith(("TL ", "USD "))  # money itself has no unit price
+            deposit, usd = name.startswith("TL "), name.startswith("USD ")  # money: no unit price
             q = f"{qty:,.2f}" if "gram" in name else f"{qty:,.0f}"
-            vals = [name, "–" if unit else ("$ " if cur == "USD" else "") + f"{price:,.2f}",
-                    ("$ " + q if cur == "USD" else "–") if unit else q, f"{val:,.2f}", f"{sh:.2%}"]
+            vals = [name, "–" if deposit else ("$ " if cur == "USD" else "") + f"{price:,.2f}",
+                    "–" if deposit or usd else q, f"{val:,.2f}", f"{sh:.2%}"]
             for i, v in enumerate(vals, 1):
                 cell(tb.cell(y, i), v, fill=fill, align=PP_ALIGN.LEFT if i == 1 else PP_ALIGN.RIGHT, bold=i == 5)
             y += 1
@@ -201,7 +201,7 @@ def beginning():
             tb.cell(y0, 0).merge(tb.cell(y - 1, 0))
     for i, v in enumerate(["Total", "", "", "", f"{total:,.2f}", "100.00%"]):
         cell(tb.cell(y, i), v, 15, NAVY, True, PP_ALIGN.LEFT if i < 2 else PP_ALIGN.RIGHT, PALE)
-    text(s, 0.8, 6.62, W - 1.6, 0.34, ["USD/TRY: 51.2330.  Treasury bill: price per 100 TL.  Gold and silver: price per gram."],
+    text(s, 0.8, 6.55, W - 1.6, 0.34, ["USD/TRY: 51.2330.  Treasury bill: price per 100 TL.  Gold and silver: price per gram."],
          12, BLUE, align=PP_ALIGN.LEFT, name="Note")
 
 

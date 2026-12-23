@@ -13,9 +13,9 @@ def pie(ax, vals, cols, fmt, fs):
         autopct=lambda p: fmt.format(p) if p >= 1 else "", wedgeprops=dict(edgecolor="white", linewidth=1.5), textprops=dict(fontsize=fs, fontweight="bold"))
     for l, (_, c) in zip(lab, k): l.set_color("white" if c in ("#1F4E79", "#5B8C2A") else "#262626")
     ax.set_aspect("equal"); return k
-rows = [(bp.cell(r, 9).value, bp.cell(r, 10).value, bp.cell(r, 11).value) for r in range(7, 13)]
-cols = ["#1F4E79", "#F2C200", "#FFE27A", "#FFF3C4", "#E08A1E", "#3FA9F5"]
-assert [r[0] for r in rows] == ["Turkish stocks (BIST)", "TL fixed income", "Foreign currency (USD)", "Cash", "Precious metals", "US stocks"]
+rows = [(bp.cell(r, 9).value, bp.cell(r, 10).value, bp.cell(r, 11).value) for r in range(7, 12)]
+cols = ["#1F4E79", "#F2C200", "#FFE27A", "#E08A1E", "#3FA9F5"]
+assert [r[0] for r in rows] == ["Turkish stocks (BIST)", "TL fixed income", "Foreign currency (USD)", "Precious metals", "US stocks"]
 fig, ax = plt.subplots(figsize=(10, 6.2), dpi=200); pie(ax, [r[1] for r in rows], cols, "{:.2f}%", 13)
 ax.legend(handles=[Patch(color=c, label=f"{n}: {v:,.0f} TL ({p*100:.2f}%)") for (n, v, p), c in zip(rows, cols)], loc="center left", bbox_to_anchor=(1, 0.5), frameon=False, fontsize=11, title="Yellow colours = short-term investments", title_fontsize=10)
 fig.suptitle("Beginning Portfolio – 14.12.2026", fontsize=18, fontweight="bold"); ax.set_title("Total: 7,000,000 TL  |  USD/TRY 51.2330", fontsize=11, color="#555")

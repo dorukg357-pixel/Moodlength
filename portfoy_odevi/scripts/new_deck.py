@@ -129,11 +129,11 @@ def company():
         text(s, x, y + 1.7, w, 0.5, [small], 24, BLUE)
 
 
-def cell(c, value, size=14, color=NAVY, bold=False, align=PP_ALIGN.RIGHT, fill="FFFFFF", line=PALE):
+def cell(c, value, size=14, color=NAVY, bold=False, align=PP_ALIGN.RIGHT, fill="FFFFFF", line=PALE, margin=0.14):
     c.fill.solid(); c.fill.fore_color.rgb = rgb(fill)
     c.vertical_anchor = MSO_ANCHOR.MIDDLE
     c.margin_top = c.margin_bottom = Inches(0.02)
-    c.margin_left = c.margin_right = Inches(0.14)
+    c.margin_left = c.margin_right = Inches(margin)
     tf = c.text_frame
     for i, part in enumerate(value if isinstance(value, list) else [value]):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
@@ -476,7 +476,7 @@ def choices():
     s = content("Financial Markets and Our Choices")
     groups, _ = read_portfolio("Beginning Portfolio")
     sh = {c: v for c, v, _ in groups}
-    pc = lambda *k: f"{sum(sh[c] for c in k):.2%}"
+    pc = lambda *k: f"{sum(sh[c] for c in k):.2%}".replace(".00%", "%")
     # (share, name, sentences); *...* = bold
     data = [(pc("TL fixed income"), "TL fixed income",
              "The Turkish policy rate is 36%, so we expect TL interest to beat inflation. "
@@ -508,6 +508,92 @@ def choices():
                     r.font.size, r.font.bold, r.font.color.rgb = Pt(20), k % 2 == 1, rgb(NAVY)
 
 
+def read_ratios():
+    """Fiscal year 2025: company names, {ratio: [values]}"""
+    ws = sheet_rows("Financial Ratios")
+    top = next(q[0].row for q in ws.iter_rows(max_col=1) if q[0].value == "Ratios – fiscal year 2025")
+    names = [ws.cell(top, c).value for c in range(2, 10)]
+    return names, {ws.cell(k, 1).value: [ws.cell(k, c).value for c in range(2, 10)] for k in range(top + 1, top + 11)}
+
+
+def ratios():
+    s = content("Financial Ratios of Our Companies")
+    names, R = read_ratios()
+    pct, one, two = "{:.1%}", "{:.1f}", "{:.2f}"
+    G = [("Liquidity", [("Current ratio", two), ("Quick ratio", two)]),
+         ("Activity", [("Inventory turnover", one)]),
+         ("Debt", [("Debt ratio", pct), ("Times interest earned", one)]),
+         ("Profitability", [("Gross profit margin", pct), ("Net profit margin", pct), ("Return on assets (ROA)", pct), ("Return on equity (ROE)", pct)]),
+         ("Market", [("Price / earnings (P/E)", one)])]
+    assert sorted(x for _, v in G for x, _ in v) == sorted(R)
+    cols = [1.5, 2.45] + [0.973] * 8
+    g = s.shapes.add_table(11, 10, Inches(0.8), Inches(1.5), Inches(sum(cols)), Inches(0.44 * 11))
+    g.name = "Ratio table"
+    tb = g.table
+    g._element.graphic.graphicData.tbl.tblPr.find(qn("a:tableStyleId")).text = "{2D5ABB26-0587-4C30-8999-92F81FD0307C}"
+    tb.horz_banding = False
+    for i, w in enumerate(cols):
+        tb.columns[i].width = Inches(w)
+    for q in tb.rows:
+        q.height = Inches(0.44)
+    L, C = PP_ALIGN.LEFT, PP_ALIGN.CENTER
+    for i, h in enumerate(["", "Ratio"] + names):
+        cell(tb.cell(0, i), h, 14, "FFFFFF", True, L if i < 2 else C, NAVY, NAVY, 0.1 if i < 2 else 0.02)
+    y = 1
+    for group, items in G:
+        y0 = y
+        for m, (name, fmt) in enumerate(items):
+            line = SKY if m == len(items) - 1 else None
+            cell(tb.cell(y, 0), group if m == 0 else "", 14, BLUE, True, L, line=line if len(items) == 1 or m else SKY, margin=0.1)
+            cell(tb.cell(y, 1), name, 14, align=L, line=line, margin=0.1)
+            for i, v in enumerate(R[name]):
+                v = fmt.format(v).replace("-", "–") if isinstance(v, (int, float)) else v
+                cell(tb.cell(y, 2 + i), v, 14, align=C, line=line, margin=0.02)
+            y += 1
+        if y - y0 > 1:
+            tb.cell(y0, 0).merge(tb.cell(y - 1, 0))
+    text(s, 0.8, 6.42, W - 1.6, 0.34, ["Year 2025 (NVIDIA: year to January 2026).  P/E: price on 14.12.2026.  Some ratios are not used for banks (–)."], 12, BLUE, align=L, name="Note")
+
+
+def roe_chart():
+    s = content("Return on Equity (ROE) – 2025")
+    names, R = read_ratios()
+    us_names = {"NVIDIA", "SpaceX", "Intel"}
+    st = sorted(zip(R["Return on equity (ROE)"], names), reverse=True)
+    tr, us = CAT["Turkish stocks (BIST)"], CAT["US stocks"]
+    cd = CategoryChartData(number_format="0.0%")
+    cd.categories = [n for _, n in st]
+    cd.add_series("ROE", [v for v, _ in st])
+    box(s, 0.8, 1.6, 8.5, 5.05, "FFFFFF", "Chart box", PALE)
+    gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.9), Inches(2.15), Inches(8.3), Inches(4.45), cd)
+    gf.name = "ROE chart"
+    ch = gf.chart
+    ch.has_legend = ch.has_title = False
+    pl = ch.plots[0]; pl.gap_width = 45; pl.has_data_labels = True
+    pie_labels(pl.series[0], 16, "0.0%", set())
+    pl.series[0].data_labels.position = XL_LABEL_POSITION.OUTSIDE_END
+    pl.series[0].data_labels.font.color.rgb = rgb(NAVY)
+    pl.series[0].invert_if_negative = False
+    for i, (_, n) in enumerate(st):
+        f = pl.series[0].points[i].format.fill
+        f.solid(); f.fore_color.rgb = rgb(us if n in us_names else tr)
+    axis_style(ch.category_axis, 14, "General")
+    ch.category_axis.tick_label_position = XL_TICK_LABEL_POSITION.LOW
+    ch.value_axis.visible = False
+    ch.value_axis.has_major_gridlines = False
+    ch.value_axis.minimum_scale, ch.value_axis.maximum_scale = -0.25, 0.9
+    for x, c, n in ((1.1, tr, "Turkish stocks"), (3.4, us, "US stocks")):
+        box(s, x, 1.82, 0.24, 0.24, c, f"Colour {n}")
+        text(s, x + 0.27, 1.71, 2.0, 0.46, [n], 16, NAVY, align=PP_ALIGN.LEFT)
+    best_tr = next(q for q in st if q[1] not in us_names)
+    for i, ((v, n), lab, fill, col) in enumerate([(st[0], "is the strongest", NAVY, "FFFFFF"), (best_tr, "is our best Turkish stock", PALE, NAVY),
+                                                 (st[-1], "made a loss", PALE, NAVY)]):
+        y = 1.6 + i * 1.75
+        box(s, 9.6, y, 2.93, 1.55, fill, f"Box {n}")
+        text(s, 9.6, y + 0.12, 2.93, 0.85, [f"{v:.1%}".replace("-", "–")], 40, col, True)
+        text(s, 9.6, y + 0.95, 2.93, 0.45, [f"{n} {lab}"], 15, col)
+
+
 cover()
 company()
 pie_slide()
@@ -518,4 +604,6 @@ beta_method()
 beta_chart()
 developments()
 choices()
+ratios()
+roe_chart()
 prs.save(OUT)

@@ -564,20 +564,20 @@ def roe_chart():
     cd = CategoryChartData(number_format="0.0%")
     cd.categories = [n for _, n in st]
     cd.add_series("ROE", [v for v, _ in st])
-    box(s, 0.8, 1.6, 8.5, 5.05, "FFFFFF", "Chart box", PALE)
-    gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.9), Inches(2.15), Inches(8.3), Inches(4.45), cd)
+    box(s, 0.8, 1.6, W - 1.6, 5.05, "FFFFFF", "Chart box", PALE)
+    gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.9), Inches(2.15), Inches(W - 1.8), Inches(4.45), cd)
     gf.name = "ROE chart"
     ch = gf.chart
     ch.has_legend = ch.has_title = False
     pl = ch.plots[0]; pl.gap_width = 45; pl.has_data_labels = True
-    pie_labels(pl.series[0], 16, "0.0%", set())
+    pie_labels(pl.series[0], 20, "0.0%", set())
     pl.series[0].data_labels.position = XL_LABEL_POSITION.OUTSIDE_END
     pl.series[0].data_labels.font.color.rgb = rgb(NAVY)
     pl.series[0].invert_if_negative = False
     for i, (_, n) in enumerate(st):
         f = pl.series[0].points[i].format.fill
         f.solid(); f.fore_color.rgb = rgb(us if n in us_names else tr)
-    axis_style(ch.category_axis, 14, "General")
+    axis_style(ch.category_axis, 18, "General")
     ch.category_axis.tick_label_position = XL_TICK_LABEL_POSITION.LOW
     ch.value_axis.visible = False
     ch.value_axis.has_major_gridlines = False
@@ -585,13 +585,6 @@ def roe_chart():
     for x, c, n in ((1.1, tr, "Turkish stocks"), (3.4, us, "US stocks")):
         box(s, x, 1.82, 0.24, 0.24, c, f"Colour {n}")
         text(s, x + 0.27, 1.71, 2.0, 0.46, [n], 16, NAVY, align=PP_ALIGN.LEFT)
-    best_tr = next(q for q in st if q[1] not in us_names)
-    for i, ((v, n), lab, fill, col) in enumerate([(st[0], "is the strongest", NAVY, "FFFFFF"), (best_tr, "is our best Turkish stock", PALE, NAVY),
-                                                 (st[-1], "made a loss", PALE, NAVY)]):
-        y = 1.6 + i * 1.75
-        box(s, 9.6, y, 2.93, 1.55, fill, f"Box {n}")
-        text(s, 9.6, y + 0.12, 2.93, 0.85, [f"{v:.1%}".replace("-", "–")], 40, col, True)
-        text(s, 9.6, y + 0.95, 2.93, 0.45, [f"{n} {lab}"], 15, col)
 
 
 cover()

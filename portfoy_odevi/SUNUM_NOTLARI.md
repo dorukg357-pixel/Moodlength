@@ -8,6 +8,8 @@ Eski `Portfolio_Term_Paper.pptx/.pdf` ve `Speech.pdf` beğenilmedi, KULLANILMIYO
 Slaytlar: 1 kapak, 2 şirket, 3 pasta, 4 tablo, 5 risk, 6 profiller, 7-8 beta, 9 gelişmeler, 10 seçimler, 11 oranlar,
 12 ROE, 13 borç planı, 14 beklentiler, 15 teşekkür (Conclusion istenmedi). **Kalan:** 28.12 kapanışından sonra Ending Portfolio slaytı 12 ile 13 ARASINA eklenecek
 (kullanıcı geçici halini istemedi). Slayt 13 şu an 14.12 rakamlarıyla; bitiş rakamlarına geçirilmeli. Kaynak slaytı İSTENMİYOR.
+Konuşma metni PowerPoint notlarında (new_deck.py NOTES, sadece İngilizce, toplam ~6 dk). 28.12'den sonra: Ending Portfolio notu ekle,
+slayt 13 notundaki 31,000 / 12,000 dolar rakamlarını kontrol et. Eski Speech.pdf kullanılmıyor.
 
 **23.12 değişikliği:** Artan 10,768.57 TL artık ayrı "Cash" değil, USD hesabında (210.19 $).
 USD hesabı 11,921.19 $ = 610,758.23 TL (%8.73). Toplam USD varlık 31,241 $ (%104.1), fazla 1,241 $,

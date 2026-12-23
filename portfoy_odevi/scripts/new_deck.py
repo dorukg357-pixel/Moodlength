@@ -676,4 +676,75 @@ roe_chart()
 debt()
 future()
 thanks()
+
+# Speaker notes, one line per sentence (Presenter View). About 6 minutes in total.
+NOTES = {
+    "Financial Management\vTerm Paper": """Hello everyone.
+Today we will present our Financial Management term paper.""",
+    "Our Company and Our Task": """We own a freight forwarder company.
+We have 7 million TL in the bank.
+We also have a debt of 30,000 dollars, and we must pay it on May 6th, 2027.
+Our task is to invest our money and plan this payment.""",
+    "Beginning Portfolio by Category – 14.12.2026": """We bought our portfolio on December 14th.
+The biggest part is TL fixed income, about 36 percent.
+Turkish stocks are about 21 percent, and US stocks are about 14 percent.
+Gold and silver are 20 percent, and US dollars are about 9 percent.""",
+    "Beginning Portfolio – 14.12.2026": """This table shows everything we bought, with the price, quantity and value.
+We have a Treasury bill, a TL deposit, a dollar account, gold and silver.
+We also have five Turkish stocks and three US stocks.
+The total is 7 million TL.""",
+    "Risk and Diversification": """There are two types of risk.
+Systematic risk affects the whole market, like war or inflation. Diversification cannot remove it.
+Unsystematic risk affects one company, like a strike. Diversification can reduce it.
+So we chose eight stocks from two countries.
+No stock is more than 6 percent of our portfolio.""",
+    "Our Portfolio and the Risk Profiles – 14.12.2026": """Here we compare our portfolio with four risk profiles.
+We have about 36 percent in stocks.
+The conservative profile has 20 percent, and the balanced profile has 50 percent.
+So we are between these two.
+The difference is that we also have gold and silver.""",
+    "How We Calculated Beta": """Beta shows how much a stock moves with the market.
+We took weekly prices for two years and calculated the weekly returns.
+SpaceX is new on the stock market, so it has fewer weeks.
+Then we compared each stock with its market index.
+Beta is the slope of the line. For ASELSAN, it is 0.93.""",
+    "Stock Betas – 14.12.2026": """The market beta is 1.
+Our average beta is 1.38, so our stocks are riskier than the market.
+Our Turkish stocks are close to the market, but our US stocks are much riskier.
+TÜPRAŞ has the lowest beta, and Intel has the highest.""",
+    "Recent Developments in Our Companies": """These are the recent developments in our companies.
+ASELSAN has a record order backlog, so we expect more sales.
+NVIDIA and SpaceX are growing very fast.
+BİM, TÜPRAŞ and the two banks reported good profits.
+Intel's price fell 29 percent after its report, so we expect a recovery. This is a risky choice.""",
+    "Financial Markets and Our Choices": """Now, the financial markets and our choices.
+Interest rates in Turkey are high, so we chose a Treasury bill and a TL deposit.
+We expect the dollar to rise, and our debt is in dollars, so we opened a dollar account.
+Inflation is high, so we chose gold and silver to protect our money.
+Most of our companies are growing, so we chose these stocks.""",
+    "Financial Ratios of Our Companies": """These are the financial ratios for 2025.
+NVIDIA is the strongest company. It has high profit and low debt.
+BİM and TÜPRAŞ have low profit margins, but they sell their inventory fast.
+The banks have high debt ratios. This is normal, because customer deposits are debt for a bank.
+SpaceX and Intel made a loss, so they have no P/E ratio.""",
+    "Return on Equity (ROE) – 2025": """Return on equity shows the profit made with the shareholders' money.
+We are shareholders, so this ratio is important for us.
+NVIDIA is the highest with 76 percent.
+Our two banks are next, with about 18 percent.
+Intel and SpaceX are negative, because they made a loss.""",
+    "How Will We Pay Our Debt on May 6th?": """How will we pay our debt?
+We have about 31,000 dollars in total, and we owe 30,000 dollars.
+But only about 12,000 dollars is cash. The rest is in US stocks.
+So we will sell NVIDIA, SpaceX and Intel before May 6th.
+If their prices fall too much, we will use our TL deposit to buy the missing dollars.""",
+    "Our Future Expectations": """These are our future expectations.
+We expect the dollar to rise against the TL. We already have dollars, so we are protected.
+We also expect our stocks to rise.
+We will keep gold and silver to protect our money.
+We will renew the TL deposit, because it is our backup for the debt.""",
+    "Thank You for Listening": "Thank you for listening.",
+}
+for s in prs.slides:
+    s.notes_slide.notes_text_frame.text = NOTES.pop(s.shapes.title.text_frame.text)
+assert not NOTES, list(NOTES)
 prs.save(OUT)

@@ -693,25 +693,23 @@ Gold and silver are 20 percent, and US dollars are about 9 percent.""",
 We have a Treasury bill, a TL deposit, a dollar account, gold and silver.
 We also have five Turkish stocks and three US stocks.
 The total is 7 million TL.""",
-    "Risk and Diversification": """There are two types of risk.
-Systematic risk affects the whole market, like war or inflation. Diversification cannot remove it.
-Unsystematic risk affects one company, like a strike. Diversification can reduce it.
-So we chose eight stocks from two countries.
-No stock is more than 6 percent of our portfolio.""",
+    "Risk and Diversification": """We chose eight stocks from two countries and from different sectors.
+No stock is more than 6 percent of our portfolio, so one bad company cannot hurt us too much.
+We still have market risk, like war, inflation and politics.
+For this reason, only about 36 percent of our money is in stocks.""",
     "Our Portfolio and the Risk Profiles – 14.12.2026": """Here we compare our portfolio with four risk profiles.
-We have about 36 percent in stocks.
-The conservative profile has 20 percent, and the balanced profile has 50 percent.
-So we are between these two.
+With 36 percent in stocks, we are between conservative and balanced.
+We did not want to take too much risk, because we have a debt to pay in May.
 The difference is that we also have gold and silver.""",
-    "How We Calculated Beta": """Beta shows how much a stock moves with the market.
-We took weekly prices for two years and calculated the weekly returns.
+    "How We Calculated Beta": """We calculated the betas ourselves in Excel.
+We used two years of weekly prices.
 SpaceX is new on the stock market, so it has fewer weeks.
-Then we compared each stock with its market index.
-Beta is the slope of the line. For ASELSAN, it is 0.93.""",
-    "Stock Betas – 14.12.2026": """The market beta is 1.
-Our average beta is 1.38, so our stocks are riskier than the market.
-Our Turkish stocks are close to the market, but our US stocks are much riskier.
-TÜPRAŞ has the lowest beta, and Intel has the highest.""",
+We used the BIST 100 for Turkish stocks and the S&P 500 for US stocks.
+Here you can see ASELSAN as an example. Its beta is 0.93.""",
+    "Stock Betas – 14.12.2026": """Our average beta is 1.38, so our stocks are riskier than the market.
+This risk comes mostly from our US stocks. Their average is 1.92.
+Our Turkish stocks are close to the market, with 1.02.
+TÜPRAŞ is our safest stock here, and Intel is the riskiest.""",
     "Recent Developments in Our Companies": """These are the recent developments in our companies.
 ASELSAN has a record order backlog, so we expect more sales.
 NVIDIA and SpaceX are growing very fast.
@@ -722,16 +720,15 @@ Interest rates in Turkey are high, so we chose a Treasury bill and a TL deposit.
 We expect the dollar to rise, and our debt is in dollars, so we opened a dollar account.
 Inflation is high, so we chose gold and silver to protect our money.
 Most of our companies are growing, so we chose these stocks.""",
-    "Financial Ratios of Our Companies": """These are the financial ratios for 2025.
-NVIDIA is the strongest company. It has high profit and low debt.
+    "Financial Ratios of Our Companies": """These are the financial ratios of our companies for 2025.
+NVIDIA is the strongest one. It has high profit and low debt.
 BİM and TÜPRAŞ have low profit margins, but they sell their inventory fast.
-The banks have high debt ratios. This is normal, because customer deposits are debt for a bank.
-SpaceX and Intel made a loss, so they have no P/E ratio.""",
-    "Return on Equity (ROE) – 2025": """Return on equity shows the profit made with the shareholders' money.
-We are shareholders, so this ratio is important for us.
-NVIDIA is the highest with 76 percent.
-Our two banks are next, with about 18 percent.
-Intel and SpaceX are negative, because they made a loss.""",
+Our banks look cheap, with a P/E of about 5.
+SpaceX and Intel made a loss. We chose them because we expect growth and recovery.""",
+    "Return on Equity (ROE) – 2025": """Here we compare all our companies with one ratio.
+NVIDIA is far ahead with 76 percent.
+Akbank and Yapı Kredi are the best Turkish stocks, with about 18 percent.
+Intel and SpaceX are negative, so they are our risky choices.""",
     "How Will We Pay Our Debt on May 6th?": """How will we pay our debt?
 We have about 31,000 dollars in total, and we owe 30,000 dollars.
 But only about 12,000 dollars is cash. The rest is in US stocks.

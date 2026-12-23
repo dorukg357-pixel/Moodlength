@@ -369,19 +369,13 @@ def beta_method():
     slope = sum((a - mx) * (b - my) for a, b in pts) / sum((a - mx) ** 2 for a, _ in pts)
     assert abs(slope - beta) < 1e-9, (slope, beta)
     # left: four steps
-    for i, (head_, sub) in enumerate([
-        ("Weekly prices", "2 years, Yahoo Finance"),
-        ("Weekly returns", "(this week – last week) / last week"),
-        ("Market index", "BIST 100 and S&P 500"),
-        ("Beta = slope of the line", "=SLOPE(stock, market)"),
-    ]):
+    for i, step in enumerate(["Weekly prices", "Weekly returns", "Market index", "Beta = slope of the line"]):
         y = 1.6 + i * 1.3
         box(s, 0.8, y, 4.9, 1.15, "FFFFFF", f"Step {i + 1}", PALE)
-        c = s.shapes.add_shape(MSO_SHAPE.OVAL, Inches(1.0), Inches(y + 0.275), Inches(0.6), Inches(0.6))
+        c = s.shapes.add_shape(MSO_SHAPE.OVAL, Inches(1.05), Inches(y + 0.275), Inches(0.6), Inches(0.6))
         c.name = f"Step number {i + 1}"; c.fill.solid(); c.fill.fore_color.rgb = rgb(NAVY); c.line.fill.background(); flat(c)
-        text(s, 0.95, y + 0.275, 0.7, 0.6, [str(i + 1)], 20, "FFFFFF", True, name=f"Number {i + 1}")
-        text(s, 1.7, y + 0.12, 3.95, 0.5, [head_], 22, NAVY, True, PP_ALIGN.LEFT)
-        text(s, 1.7, y + 0.58, 3.95, 0.45, [sub], 16, BLUE, align=PP_ALIGN.LEFT)
+        text(s, 1.0, y + 0.275, 0.7, 0.6, [str(i + 1)], 20, "FFFFFF", True, name=f"Number {i + 1}")
+        text(s, 1.8, y + 0.275, 3.85, 0.6, [step], 24, NAVY, True, PP_ALIGN.LEFT)
     # right: example, every point is one week
     x, w = 6.0, 6.53
     box(s, x, 1.6, w, 5.05, "FFFFFF", "Example box", PALE)
@@ -455,6 +449,55 @@ def beta_chart():
         text(s, 9.6, y + 0.95, 2.93, 0.45, [lab], 18, col)
 
 
+def developments():
+    s = content("Recent Developments in Our Companies")
+    # (icon, company, number, what it is, our expectation); sources: last slide of scripts/deck.js
+    data = [("shield-halved", "ASELSAN", "$30.7 billion", "record order backlog", "More sales"),
+            ("gas-pump", "TÜPRAŞ", "₺68.7 billion", "Q3 net profit", "Strong profit"),
+            ("cart-shopping", "BİM", "+52%", "Q3 net profit", "Stable demand for food"),
+            ("building-columns", "Yapı Kredi", "+10%", "9-month profit", "Low price can rise"),
+            ("building-columns", "Akbank", "+18%", "9-month profit", "Low price can rise"),
+            ("microchip", "NVIDIA", "+103%", "Q3 sales", "More demand for AI chips"),
+            ("rocket", "SpaceX", "+161%", "Q3 sales", "Fast growth"),
+            ("microchip", "Intel", "–29%", "price in one day, after Q3 report", "Price recovery")]
+    w, h, gx, gy = 2.76, 2.45, 0.23, 0.2
+    for i, (ic, name, big, small, exp) in enumerate(data):
+        x, y = 0.8 + (i % 4) * (w + gx), 1.6 + (i // 4) * (h + gy)
+        box(s, x, y, w, h, "FFFFFF", f"Card {name}", PALE)
+        icon(s, ic, x + 0.48, y + 0.43, 0.58, PALE)
+        text(s, x + 0.8, y + 0.15, w - 0.85, 0.56, [name], 20, NAVY, True, PP_ALIGN.LEFT)
+        text(s, x, y + 0.8, w, 0.6, [big], 28, NAVY, True)
+        text(s, x, y + 1.35, w, 0.4, [small], 15, BLUE)
+        box(s, x + 0.12, y + 1.88, w - 0.24, 0.45, PALE, f"Expectation box {name}")
+        text(s, x + 0.12, y + 1.88, w - 0.24, 0.45, [exp], 15, NAVY, True)
+
+
+def choices():
+    s = content("Financial Markets and Our Choices")
+    groups, _ = read_portfolio("Beginning Portfolio")
+    sh = {c: v for c, v, _ in groups}
+    pc = lambda *k: f"{sum(sh[c] for c in k):.2%}"
+    data = [("Turkish policy rate: 36%", "TL interest beats inflation", "Treasury bill, TL deposit", pc("TL fixed income")),
+            ("US interest rate: 4.00–4.25%", "USD rises against the TL", "USD account", pc("Foreign currency (USD)")),
+            ("Turkish inflation: about 30%", "Metals protect our money", "Gold and silver", pc("Precious metals")),
+            ("Strong company reports", "Stock prices rise", "Turkish and US stocks", pc("Turkish stocks (BIST)", "US stocks"))]
+    w, h, gap = 3.58, 0.98, 0.5
+    xs = [0.8 + k * (w + gap) for k in range(3)]
+    for x, head_ in zip(xs, ["Recent development", "Our expectation", "Our choice"]):
+        text(s, x, 1.45, w, 0.5, [head_], 20, BLUE, True)
+    for i, (dev, exp, ch, share) in enumerate(data):
+        y = 2.0 + i * (h + 0.2)
+        for k, (x, v) in enumerate(zip(xs, (dev, exp, ch))):
+            box(s, x, y, w, h, NAVY if k == 2 else "FFFFFF", f"Box {v}", None if k == 2 else PALE)
+            if k == 2:
+                text(s, x, y + 0.08, w, 0.5, [share], 24, "FFFFFF", True)
+                text(s, x, y + 0.53, w, 0.38, [v], 16, "FFFFFF")
+            else:
+                text(s, x, y, w, h, [v], 18, NAVY, k == 1)
+                a = s.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, Inches(x + w + 0.1), Inches(y + h / 2 - 0.14), Inches(gap - 0.2), Inches(0.28))
+                a.name = "Arrow"; a.fill.solid(); a.fill.fore_color.rgb = rgb(SKY); a.line.fill.background(); flat(a)
+
+
 cover()
 company()
 pie_slide()
@@ -463,4 +506,6 @@ risks()
 profiles()
 beta_method()
 beta_chart()
+developments()
+choices()
 prs.save(OUT)

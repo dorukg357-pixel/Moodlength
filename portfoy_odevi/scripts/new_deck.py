@@ -658,7 +658,7 @@ def future():
 
 def thanks():
     s = big_title("Thank You for Listening")
-    text(s, 2.67, 3.3, 8, 0.8, ["Any questions?"], 28, BLUE)
+    s.shapes.title.top = Inches(1.45)   # centred above the waves
 
 
 cover()

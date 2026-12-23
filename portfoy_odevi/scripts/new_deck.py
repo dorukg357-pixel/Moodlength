@@ -291,15 +291,32 @@ def risks():
         for k, r in enumerate(rows):
             ic, label = IC[r[0].split("(")[1][:-1]]
             icon(s, ic, x1 + 1.45 + k * 0.9, cy, 0.7, PALE, label, 12)
-    # right picture: war and inflation push the whole market down
-    pts = [(0.4, 1.55), (0.85, 1.3), (1.2, 1.5), (1.65, 1.15), (2.1, 1.4), (2.5, 1.2), (3.0, 1.95), (3.35, 1.75), (3.9, 2.5), (4.3, 2.35), (5.2, 3.2)]
-    fb = s.shapes.build_freeform(Inches(x2 + pts[0][0]), Inches(y + pts[0][1]), scale=1.0)
-    fb.add_line_segments([(Inches(x2 + a), Inches(y + b)) for a, b in pts[1:]], close=False)
-    ln = fb.convert_to_shape(); ln.name = "Falling market"; flat(ln)
-    ln.fill.background(); ln.line.color.rgb = rgb("C0392B"); ln.line.width = Pt(4.5)
-    ln.line._get_or_add_ln().append(parse_xml('<a:tailEnd xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" type="triangle" w="med" len="med"/>'))
-    icon(s, "jet-fighter", x2 + 1.35, y + 2.45, 1.05, NAVY, "War", 18)
-    icon(s, "money-bill-trend-up", x2 + 4.45, y + 1.3, 1.05, NAVY, "Inflation", 18)
+    # right picture: one storm (war, inflation) hits every ship = market risk hits every company
+    px, py, pw, ph = x2 + 0.25, y + 0.75, w - 0.5, h - 0.95
+    sky = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(px), Inches(py), Inches(pw), Inches(ph))
+    sky.name = "Sky"; sky.fill.solid(); sky.fill.fore_color.rgb = rgb("E3EDF7"); sky.line.fill.background(); flat(sky)
+
+    def sea(base, amp, phase, periods, color, name):
+        top = [(px + pw * i / 120, py + base + amp * math.sin(phase + 2 * math.pi * periods * i / 120)) for i in range(121)]
+        e = [(Inches(a), Inches(b)) for a, b in top + [(px + pw, py + ph), (px, py + ph)]]
+        fb = s.shapes.build_freeform(*e[0], scale=1.0)
+        fb.add_line_segments(e[1:], close=True)
+        q = fb.convert_to_shape(); q.name = name
+        q.fill.solid(); q.fill.fore_color.rgb = rgb(color); q.line.fill.background(); flat(q)
+
+    for bx, by in ((1.05, 0.88), (3.9, 0.88)):
+        z = s.shapes.add_shape(MSO_SHAPE.LIGHTNING_BOLT, Inches(px + bx), Inches(py + by), Inches(0.42), Inches(0.55))
+        z.name = "Lightning"; z.fill.solid(); z.fill.fore_color.rgb = rgb("F2C200"); z.line.fill.background(); flat(z)
+    for word, cx, cw in (("War", 0.3, 1.95), ("Inflation", 2.85, 2.05)):
+        c = s.shapes.add_shape(MSO_SHAPE.CLOUD, Inches(px + cx), Inches(py + 0.08), Inches(cw), Inches(0.98))
+        c.name = f"Cloud {word}"; c.fill.solid(); c.fill.fore_color.rgb = rgb("5B6F86"); c.line.fill.background(); flat(c)
+        text(s, px + cx, py + 0.3, cw, 0.5, [word], 20, "FFFFFF", True, name=f"Cloud text {word}")
+    sea(1.98, 0.13, 0.5, 2.5, SKY, "Sea back")
+    for k, (sx, sy, rot) in enumerate([(0.35, 1.36, -12), (1.55, 1.42, 10), (2.8, 1.36, -10), (4.05, 1.42, 13)]):
+        pic = s.shapes.add_picture(os.path.join(os.path.dirname(__file__), "..", "data", "icons", "sailboat.png"),
+                                   Inches(px + sx), Inches(py + sy), Inches(0.76), Inches(0.76))
+        pic.rotation = rot; pic.name = f"Ship {k + 1}"
+    sea(2.14, 0.12, 2.6, 3, BLUE, "Sea front")
     # numbers under the pictures
     left = [(f"{len(st)} stocks", "in 2 countries"), (f"{max(r[1] for r in st):.2%}", "maximum in one stock")]
     right = [(f"{beta:.2f}", "average beta of our stocks"), (f"{sum(r[1] for r in st):.2%}", "of our money is in stocks")]
@@ -314,40 +331,40 @@ def risks():
 def profiles():
     s = content("Our Portfolio and the Risk Profiles – 14.12.2026")
     ws = sheet_rows("Risk Profiles")
-    names = [ws.cell(i, 2).value for i in range(21, 26)]
-    cols = ["1F4E79", "5B8C2A", "F2C200", "E08A1E", "3FA9F5"]
-    text(s, 0.8, 1.4, W - 1.6, 0.55, ["Our portfolio is between Conservative and Balanced."], 24, BLUE, align=PP_ALIGN.LEFT)
-    lw, d, row, y0 = 2.75, 1.72, 0.38, 4.22   # label column, pie size, row height, first row
+    names, cols = ["Turkish stocks", "Foreign stocks", "Other investments"], ["1F4E79", "3FA9F5", "F2C200"]
+    lw, d, row, y0 = 2.6, 1.78, 0.47, 4.2   # label column, pie size, row height, first row
     cw = (W - 1.6 - lw) / 5
     for i, (n, c) in enumerate(zip(names, cols)):
-        box(s, 0.9, y0 + i * row + 0.08, 0.22, 0.22, c, f"Colour {n}")
-        text(s, 1.15, y0 + i * row, lw - 0.3, row, [n], 16, NAVY, align=PP_ALIGN.LEFT)
-    text(s, 1.15, y0 + 5 * row + 0.05, lw - 0.3, 0.42, ["Total stocks"], 18, NAVY, True, PP_ALIGN.LEFT)
+        box(s, 0.9, y0 + i * row + 0.11, 0.25, 0.25, c, f"Colour {n}")
+        text(s, 1.2, y0 + i * row, lw - 0.3, row, [n], 18, NAVY, align=PP_ALIGN.LEFT)
+    text(s, 1.2, y0 + 3 * row + 0.08, lw - 0.3, 0.5, ["Total stocks"], 20, NAVY, True, PP_ALIGN.LEFT)
     for j in range(5):
         x, name = 0.8 + lw + j * cw, ws.cell(20, 5 + 2 * j).value
-        v = [ws.cell(i, 5 + 2 * j).value or 0 for i in range(21, 26)]
+        bist, bond, short, metal, us = [ws.cell(i, 5 + 2 * j).value or 0 for i in range(21, 26)]
+        v = [bist, us, bond + short + metal]
+        assert abs(sum(v) - 1) < 1e-6
         me = name == "Our portfolio"
         fmt = "{:.2%}" if me else "{:.0%}"
         if me:
-            box(s, x + 0.02, 1.98, cw - 0.04, 4.7, "FFFFFF", "Our portfolio box", BLUE)
-        text(s, x - 0.1, 2.02, cw + 0.2, 0.42, [name], 16, NAVY, True)
-        keep = [i for i in range(5) if v[i]]
+            box(s, x + 0.02, 1.62, cw - 0.04, 4.72, "FFFFFF", "Our portfolio box", BLUE)
+        text(s, x - 0.1, 1.72, cw + 0.2, 0.45, [name], 16, NAVY, True)
         cd = CategoryChartData(number_format="0.00%" if me else "0%")
-        cd.categories = [names[i] for i in keep]
-        cd.add_series(name, [v[i] for i in keep])
-        gf = s.shapes.add_chart(XL_CHART_TYPE.PIE, Inches(x + (cw - d) / 2), Inches(2.44), Inches(d), Inches(d), cd)
+        cd.categories = names
+        cd.add_series(name, v)
+        gf = s.shapes.add_chart(XL_CHART_TYPE.PIE, Inches(x + (cw - d) / 2), Inches(2.25), Inches(d), Inches(d), cd)
         gf.name = f"Pie {name}"
         ch = gf.chart
         ch.has_legend = ch.has_title = False
-        for k, i in enumerate(keep):
-            pt = ch.plots[0].series[0].points[k]
-            pt.format.fill.solid(); pt.format.fill.fore_color.rgb = rgb(cols[i])
+        for i, c in enumerate(cols):
+            pt = ch.plots[0].series[0].points[i]
+            pt.format.fill.solid(); pt.format.fill.fore_color.rgb = rgb(c)
             pt.format.line.color.rgb = rgb("FFFFFF"); pt.format.line.width = Pt(1.25)
-        for i in range(5):
-            text(s, x, y0 + i * row, cw, row, [fmt.format(v[i]) if v[i] else "–"], 16, NAVY, me, name=f"{name} {names[i]}")
-        text(s, x, y0 + 5 * row + 0.05, cw, 0.42, [fmt.format(v[0] + v[4])], 18, NAVY, True, name=f"{name} total stocks")
-    ln = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(0.9), Inches(y0 + 5 * row + 0.02), Inches(W - 0.8), Inches(y0 + 5 * row + 0.02))
+        for i in range(3):
+            text(s, x, y0 + i * row, cw, row, [fmt.format(v[i])], 18, NAVY, me, name=f"{name} {names[i]}")
+        text(s, x, y0 + 3 * row + 0.08, cw, 0.5, [fmt.format(v[0] + v[1])], 20, NAVY, True, name=f"{name} total stocks")
+    ln = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(0.9), Inches(y0 + 3 * row + 0.04), Inches(W - 0.8), Inches(y0 + 3 * row + 0.04))
     flat(ln); ln.line.color.rgb = rgb(SKY); ln.line.width = Pt(1)
+    text(s, 0.8, 6.45, W - 1.6, 0.36, ["Other investments: bonds, short-term investments, gold and silver."], 13, BLUE, align=PP_ALIGN.LEFT, name="Note")
 
 
 cover()

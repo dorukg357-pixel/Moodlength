@@ -1,5 +1,7 @@
 """New presentation, built slide by slide with the user. Output: Term_Paper_Slides.pptx"""
 import math, os, re
+import openpyxl
+from pptx.oxml import parse_xml
 from pptx import Presentation
 from pptx.util import Inches, Pt, Emu
 from pptx.dml.color import RGBColor
@@ -125,6 +127,85 @@ def company():
         text(s, x, y + 1.7, w, 0.5, [small], 24, BLUE)
 
 
+def cell(c, value, size=14, color=NAVY, bold=False, align=PP_ALIGN.RIGHT, fill="FFFFFF", line=PALE):
+    c.fill.solid(); c.fill.fore_color.rgb = rgb(fill)
+    c.vertical_anchor = MSO_ANCHOR.MIDDLE
+    c.margin_top = c.margin_bottom = Inches(0.02)
+    c.margin_left = c.margin_right = Inches(0.14)
+    tf = c.text_frame
+    for i, part in enumerate(value if isinstance(value, list) else [value]):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.alignment = align
+        r = p.add_run(); r.text = part
+        r.font.size, r.font.bold, r.font.color.rgb = Pt(size), bold, rgb(color)
+    pr = c._tc.get_or_add_tcPr()
+    ns = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"'
+    for k, (tag, w) in enumerate([("lnL", 0), ("lnR", 0), ("lnT", 0), ("lnB", 9525)]):
+        body = f'<a:solidFill><a:srgbClr val="{line}"/></a:solidFill>' if w else "<a:noFill/>"
+        pr.insert(k, parse_xml(f'<a:{tag} {ns} w="{w}">{body}</a:{tag}>'))
+
+
+def read_portfolio(sheet):
+    """[(category, share, [(name, share, price, currency, quantity, value)])], total value"""
+    wb = openpyxl.load_workbook(os.path.join(os.path.dirname(__file__), "..", "Portfolio_Term_Paper.xlsx"), data_only=True)
+    groups, rows, cat = [], [], None
+    on = False
+    for r in wb[sheet].iter_rows(max_col=6, values_only=True):
+        if r[0] == "Initial investment":
+            on = True
+        elif not on or r[0] is None:
+            continue
+        elif r[0] == "TOTAL PORTFOLIO VALUE":
+            return groups, r[5]
+        elif r[0].startswith("Total "):
+            groups.append((cat, r[1], rows)); rows = []
+        elif r[1] is None:
+            cat = r[0]
+        else:
+            rows.append(r)
+
+
+def beginning():
+    s = content("Beginning Portfolio – 14.12.2026")
+    groups, total = read_portfolio("Beginning Portfolio")
+    n = sum(len(g[2]) for g in groups) + 2
+    cols = [2.6, 3.3, 1.45, 1.5, 1.7, 1.183]
+    g = s.shapes.add_table(n, 6, Inches(0.8), Inches(1.45), Inches(sum(cols)), Inches(0.32 * n))
+    g.name = "Beginning portfolio table"
+    tb = g.table
+    g._element.graphic.graphicData.tbl.tblPr.find(qn("a:tableStyleId")).text = "{2D5ABB26-0587-4C30-8999-92F81FD0307C}"
+    tb.horz_banding = False
+    for i, w in enumerate(cols):
+        tb.columns[i].width = Inches(w)
+    for r in tb.rows:
+        r.height = Inches(0.32)
+    for i, h in enumerate(["Category", "Investment", "Price", "Quantity", "Value (TL)", "%"]):
+        cell(tb.cell(0, i), h, 14, "FFFFFF", True, PP_ALIGN.LEFT if i < 2 else PP_ALIGN.RIGHT, NAVY, NAVY)
+    y = 1
+    for k, (cat, share, rows) in enumerate(groups):
+        fill, y0 = ("FFFFFF", "EEF5FB")[k % 2], y
+        for name, sh, price, cur, qty, val in rows:
+            unit = name.startswith(("TL ", "USD "))  # money itself has no unit price
+            q = f"{qty:,.2f}" if "gram" in name else f"{qty:,.0f}"
+            vals = [name, "–" if unit else ("$ " if cur == "USD" else "") + f"{price:,.2f}",
+                    ("$ " + q if cur == "USD" else "–") if unit else q, f"{val:,.2f}", f"{sh:.2%}"]
+            for i, v in enumerate(vals, 1):
+                cell(tb.cell(y, i), v, fill=fill, align=PP_ALIGN.LEFT if i == 1 else PP_ALIGN.RIGHT, bold=i == 5)
+            y += 1
+        short = cat.replace("Foreign currency (USD)", "Foreign currency")
+        label = [short, f"{share:.2%}"] if len(rows) > 1 else short
+        cell(tb.cell(y0, 0), label, 14, BLUE, True, PP_ALIGN.LEFT, fill)
+        for j in range(y0 + 1, y):
+            cell(tb.cell(j, 0), "", fill=fill)
+        if y - y0 > 1:
+            tb.cell(y0, 0).merge(tb.cell(y - 1, 0))
+    for i, v in enumerate(["Total", "", "", "", f"{total:,.2f}", "100.00%"]):
+        cell(tb.cell(y, i), v, 15, NAVY, True, PP_ALIGN.LEFT if i < 2 else PP_ALIGN.RIGHT, PALE)
+    text(s, 0.8, 6.62, W - 1.6, 0.34, ["USD/TRY: 51.2330.  Treasury bill: price per 100 TL.  Gold and silver: price per gram."],
+         12, BLUE, align=PP_ALIGN.LEFT, name="Note")
+
+
 cover()
 company()
+beginning()
 prs.save(OUT)

@@ -650,6 +650,20 @@ def future():
         text(s, 3.4, y, W - 4.35, h, [words], 18, NAVY, align=PP_ALIGN.LEFT, name=f"Expectation {name}")
 
 
+def conclusion():
+    s = content("Conclusion")
+    cards = [("Our portfolio", "We invested 7,000,000 TL in 5 different categories. We did not put all our money in one place."),
+             ("Our risk", "The average beta of our stocks is 1.38, so they are riskier than the market. Our other assets balance this risk."),
+             ("Our debt", "We will pay the 30,000 USD debt with our USD account and our US stocks. Our TL deposit is the backup."),
+             ("Our expectation", "We expect the USD and our stocks to rise. We hold gold and silver to protect our money.")]
+    w, h, gap = (W - 1.6 - 0.25) / 2, 2.4, 0.25
+    for i, (name, words) in enumerate(cards):
+        x, y = 0.8 + i % 2 * (w + gap), 1.6 + i // 2 * (h + gap)
+        box(s, x, y, w, h, "FFFFFF", f"Card {name}", PALE)
+        text(s, x + 0.2, y + 0.18, w - 0.4, 0.55, [name], 24, BLUE, align=PP_ALIGN.LEFT)
+        text(s, x + 0.2, y + 0.8, w - 0.4, 1.4, [words], 20, NAVY, align=PP_ALIGN.LEFT, name=f"Text {name}")
+
+
 cover()
 company()
 pie_slide()
@@ -664,4 +678,5 @@ ratios()
 roe_chart()
 debt()
 future()
+conclusion()
 prs.save(OUT)

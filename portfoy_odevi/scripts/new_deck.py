@@ -108,7 +108,13 @@ def content(title):
     return s
 
 
-def box(slide, x, y, w, h, fill, name, line=None):
+SHADOW = ('<a:effectLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+          '<a:outerShdw blurRad="127000" dist="50800" dir="5400000" algn="t" rotWithShape="0">'
+          f'<a:srgbClr val="{NAVY}"><a:alpha val="32000"/></a:srgbClr></a:outerShdw></a:effectLst>')
+
+
+def box(slide, x, y, w, h, fill, name, line=None, shade=None):
+    """Rounded box. Large boxes get a soft shadow; small labels and colour squares do not."""
     b = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
     b.adjustments[0] = 0.05
     b.name = name
@@ -118,6 +124,8 @@ def box(slide, x, y, w, h, fill, name, line=None):
         b.line.color.rgb = rgb(line); b.line.width = Pt(1.25)
     else:
         b.line.fill.background()
+    if h > 0.6 if shade is None else shade:
+        b._element.spPr.append(parse_xml(SHADOW))
     return b
 
 
@@ -192,13 +200,15 @@ def pie_labels(series, size, fmt, white):
 
 
 def pie_slide():
-    s = content("Beginning Portfolio by Category – 14.12.2026")
+    s = content("Beginning Portfolio – 14.12.2026")
+    box(s, 0.8, 1.5, 5.5, 5.25, "FFFFFF", "Pie box", PALE)
+    box(s, 6.55, 1.5, 5.98, 5.25, "FFFFFF", "List box", PALE)
     groups, total = read_portfolio("Beginning Portfolio")
     share = {c: (sh, sum(x[5] for x in rows)) for c, sh, rows in groups}
     cd = CategoryChartData(number_format="0.00%")
     cd.categories = list(CAT)
     cd.add_series("Share", [share[c][0] for c in CAT])
-    gf = s.shapes.add_chart(XL_CHART_TYPE.PIE, Inches(0.8), Inches(1.5), Inches(5.3), Inches(5.3), cd)
+    gf = s.shapes.add_chart(XL_CHART_TYPE.PIE, Inches(1.1), Inches(1.675), Inches(4.9), Inches(4.9), cd)
     gf.name = "Beginning portfolio pie"
     ch = gf.chart
     ch.has_legend = ch.has_title = False
@@ -208,15 +218,15 @@ def pie_slide():
         pt.format.fill.solid(); pt.format.fill.fore_color.rgb = rgb(col)
         pt.format.line.color.rgb = rgb("FFFFFF"); pt.format.line.width = Pt(2)
     pie_labels(plot.series[0], 18, "0.00%", {0})
-    x, y, h = 6.75, 1.85, 0.72
+    x, y, h = 6.8, 1.75, 0.72
     for i, (c, col) in enumerate(CAT.items()):
         yy = y + i * h
         box(s, x, yy + 0.17, 0.32, 0.32, col, f"Colour {c}")
         text(s, x + 0.45, yy, 3.0, 0.66, [c], 20, NAVY, align=PP_ALIGN.LEFT)
-        text(s, x + 3.35, yy, 2.43, 0.66, [f"{share[c][1]:,.0f} TL"], 20, NAVY, True, PP_ALIGN.RIGHT, f"Value {c}")
-    box(s, x, y + 5 * h + 0.15, 5.78, 0.75, PALE, "Total box")
+        text(s, x + 3.05, yy, 2.43, 0.66, [f"{share[c][1]:,.0f} TL"], 20, NAVY, True, PP_ALIGN.RIGHT, f"Value {c}")
+    box(s, x, y + 5 * h + 0.15, 5.48, 0.75, PALE, "Total box", shade=False)
     text(s, x + 0.1, y + 5 * h + 0.19, 2, 0.66, ["Total"], 22, NAVY, True, PP_ALIGN.LEFT)
-    text(s, x + 2.4, y + 5 * h + 0.19, 3.38, 0.66, [f"{total:,.0f} TL"], 22, NAVY, True, PP_ALIGN.RIGHT, "Total value")
+    text(s, x + 2.1, y + 5 * h + 0.19, 3.38, 0.66, [f"{total:,.0f} TL"], 22, NAVY, True, PP_ALIGN.RIGHT, "Total value")
 
 
 def beginning():
@@ -229,6 +239,7 @@ def beginning():
     tb = g.table
     g._element.graphic.graphicData.tbl.tblPr.find(qn("a:tableStyleId")).text = "{2D5ABB26-0587-4C30-8999-92F81FD0307C}"
     tb.horz_banding = False
+    g._element.graphic.graphicData.tbl.tblPr.insert(0, parse_xml(SHADOW))
     for i, w in enumerate(cols):
         tb.columns[i].width = Inches(w)
     for r in tb.rows:
@@ -322,35 +333,51 @@ def profiles():
     ws = sheet_rows("Risk Profiles")
     names = [ws.cell(i, 2).value for i in range(21, 26)]
     cols = ["1F4E79", "5B8C2A", "F2C200", "E08A1E", "3FA9F5"]
-    lw, d, row, y0 = 2.4, 1.93, 0.42, 4.0   # label column, pie size, row height, first row
-    cw = (12.95 - 0.8 - lw) / 5
-    for i, (n, c) in enumerate(zip(names, cols)):
-        box(s, 0.9, y0 + i * row + 0.09, 0.24, 0.24, c, f"Colour {n}")
-        text(s, 1.15, y0 + i * row, lw + 0.2, row, [n], 18, NAVY, align=PP_ALIGN.LEFT)
-    text(s, 1.15, y0 + 5 * row + 0.06, lw, 0.48, ["Total stocks"], 20, NAVY, True, PP_ALIGN.LEFT)
-    for j in range(5):
-        x, name = 0.8 + lw + j * cw, ws.cell(20, 5 + 2 * j).value
-        v = [ws.cell(i, 5 + 2 * j).value or 0 for i in range(21, 26)]
-        me = name == "Our portfolio"
-        fmt = "{:.2%}" if me else "{:.0%}"
-        if me:
-            box(s, x + 0.01, 1.45, cw - 0.02, 5.28, "FFFFFF", "Our portfolio box", BLUE)
-        text(s, x - 0.1, 1.5, cw + 0.2, 0.45, [name], 18, NAVY, True)
+    rw, gap, lab, top, h, row, y0 = 3.8, 0.2, 2.2, 1.5, 4.6, 0.36, 3.84
+    lw = W - 1.6 - rw - gap
+    cw, rx = (lw - lab - 0.05) / 4, 0.8 + lw + gap
+    L, R = PP_ALIGN.LEFT, PP_ALIGN.RIGHT
+    box(s, 0.8, top, lw, h, "FFFFFF", "Profiles box", PALE)
+    box(s, rx, top, rw, h, "FFFFFF", "Our portfolio box", PALE)
+
+    def pie(name, v, x, y, d, fmt):
         keep = [i for i in range(5) if v[i]]
-        cd = CategoryChartData(number_format="0.00%" if me else "0%")
+        cd = CategoryChartData(number_format=fmt)
         cd.categories = [names[i] for i in keep]
         cd.add_series(name, [v[i] for i in keep])
-        gf = s.shapes.add_chart(XL_CHART_TYPE.PIE, Inches(x + (cw - d) / 2), Inches(1.98), Inches(d), Inches(d), cd)
+        gf = s.shapes.add_chart(XL_CHART_TYPE.PIE, Inches(x - d / 2), Inches(y), Inches(d), Inches(d), cd)
         gf.name = f"Pie {name}"
-        ch = gf.chart
-        ch.has_legend = ch.has_title = False
+        gf.chart.has_legend = gf.chart.has_title = False
         for k, i in enumerate(keep):
-            pt = ch.plots[0].series[0].points[k]
+            pt = gf.chart.plots[0].series[0].points[k]
             pt.format.fill.solid(); pt.format.fill.fore_color.rgb = rgb(cols[i])
             pt.format.line.color.rgb = rgb("FFFFFF"); pt.format.line.width = Pt(1.25)
+
+    def labels(x, wanted):
+        """Colour squares and category names; the same in both boxes."""
+        for r, i in enumerate(wanted):
+            box(s, x, y0 + r * row + 0.08, 0.2, 0.2, cols[i], f"Colour {names[i]}")
+            text(s, x + 0.19, y0 + r * row, 2.6, row, [names[i]], 16, NAVY, align=L)
+        text(s, x + 0.19, y0 + 5 * row + 0.02, 2.0, 0.4, ["Total stocks"], 16, NAVY, True, L)
+
+    labels(0.93, range(5)); labels(rx + 0.2, range(5))
+    j = 0
+    for c in range(5, 14, 2):
+        name = ws.cell(20, c).value
+        v = [ws.cell(i, c).value or 0 for i in range(21, 26)]
+        if name == "Our portfolio":
+            text(s, rx, top + 0.05, rw, 0.45, [name], 20, NAVY, True)
+            pie(name, v, rx + rw / 2, 1.95, 1.95, "0.00%")
+            x, w, al, fmt = rx + rw - 1.4, 1.25, R, "{:.2%}"
+        else:
+            x, w, al, fmt = 0.8 + lab + j * cw, cw, PP_ALIGN.CENTER, "{:.0%}"; j += 1
+            text(s, x - 0.05, top + 0.05, w + 0.1, 0.66, name.split(" "), 16, NAVY, True, name=f"Name {name}")
+            pie(name, v, x + w / 2, 2.24, 1.5, "0%")
         for i in range(5):
-            text(s, x, y0 + i * row, cw, row, [fmt.format(v[i]) if v[i] else "–"], 18, NAVY, me, name=f"{name} {names[i]}")
-        text(s, x, y0 + 5 * row + 0.06, cw, 0.48, [fmt.format(v[0] + v[4])], 20, NAVY, True, name=f"{name} total stocks")
+            text(s, x, y0 + i * row, w, row, [fmt.format(v[i]).replace(".00%", "%") if v[i] else "–"], 16, NAVY, align=al, name=f"{name} {names[i]}")
+        text(s, x, y0 + 5 * row + 0.02, w, 0.4, [fmt.format(v[0] + v[4])], 16, NAVY, True, al, f"{name} total stocks")
+    box(s, 0.8, 6.27, W - 1.6, 0.5, PALE, "Result box", shade=True)
+    text(s, 0.8, 6.27, W - 1.6, 0.5, ["Our portfolio is closest to Balanced"], 20, NAVY, name="Result")
 
 
 def axis_style(ax, size, fmt, title=None):
@@ -538,6 +565,7 @@ def ratios():
     tb = g.table
     g._element.graphic.graphicData.tbl.tblPr.find(qn("a:tableStyleId")).text = "{2D5ABB26-0587-4C30-8999-92F81FD0307C}"
     tb.horz_banding = False
+    g._element.graphic.graphicData.tbl.tblPr.insert(0, parse_xml(SHADOW))
     for i, w in enumerate(cols):
         tb.columns[i].width = Inches(w)
     for q in tb.rows:
@@ -677,71 +705,73 @@ debt()
 future()
 thanks()
 
-# Speaker notes, one line per sentence (Presenter View). About 6 minutes in total.
-NOTES = {
-    "Financial Management\vTerm Paper": """Hello everyone.
+# Speaker notes in slide order, one line per sentence (Presenter View). About 6 minutes in total.
+NOTES = [
+    """Hello everyone.
 Today we will present our Financial Management term paper.""",
-    "Our Company and Our Task": """We own a freight forwarder company.
+    """We own a freight forwarder company.
 We have 7 million TL in the bank.
 We also have a debt of 30,000 dollars, and we must pay it on May 6th, 2027.
 Our task is to invest our money and plan this payment.""",
-    "Beginning Portfolio by Category – 14.12.2026": """We bought our portfolio on December 14th.
+    """We bought our portfolio on December 14th.
 The biggest part is TL fixed income, about 36 percent.
 Turkish stocks are about 21 percent, and US stocks are about 14 percent.
 Gold and silver are 20 percent, and US dollars are about 9 percent.""",
-    "Beginning Portfolio – 14.12.2026": """This table shows everything we bought, with the price, quantity and value.
-We have a Treasury bill, a TL deposit, a dollar account, gold and silver.
-We also have five Turkish stocks and three US stocks.
-The total is 7 million TL.""",
-    "Risk and Diversification": """We chose eight stocks from two countries and from different sectors.
+    """This table shows everything we bought, with the price, quantity and value. The total is 7 million TL.
+We put the most money in the Treasury bill, about 29 percent, because its return is fixed.
+We put about 300,000 TL in almost every stock. That is why most of them are about 4.3 percent.
+We did not want to depend on one company.
+Intel is a little higher, 5.7 percent, because we expect its price to recover.""",
+    """We chose eight stocks from two countries and from different sectors.
 No stock is more than 6 percent of our portfolio, so one bad company cannot hurt us too much.
-We still have market risk, like war, inflation and politics.
-For this reason, only about 36 percent of our money is in stocks.""",
-    "Our Portfolio and the Risk Profiles – 14.12.2026": """Here we compare our portfolio with four risk profiles.
-With 36 percent in stocks, we are between conservative and balanced.
-We did not want to take too much risk, because we have a debt to pay in May.
-The difference is that we also have gold and silver.""",
-    "How We Calculated Beta": """We calculated the betas ourselves in Excel.
-We used two years of weekly prices.
-SpaceX is new on the stock market, so it has fewer weeks.
+War and inflation can affect all our investments, but not in the same way.
+That is why we also have fixed income, dollars, gold and silver.""",
+    """Here we compare our portfolio with four risk profiles.
+Our portfolio is closest to the balanced profile.
+Our safer part is 44 percent, and in the balanced profile it is 50 percent.
+We have fewer stocks, but we also have 20 percent in gold and silver.""",
+    """We calculated the betas ourselves in Excel, with weekly prices.
+We compared the weekly returns of each stock with the weekly returns of its market index.
 We used the BIST 100 for Turkish stocks and the S&P 500 for US stocks.
-Here you can see ASELSAN as an example. Its beta is 0.93.""",
-    "Stock Betas – 14.12.2026": """Our average beta is 1.38, so our stocks are riskier than the market.
+The slope of the line gives us the beta.
+We put the ASELSAN chart here as an example. Its beta is 0.93.""",
+    """Our average beta is 1.38, so our stocks are riskier than the market.
 This risk comes mostly from our US stocks. Their average is 1.92.
 Our Turkish stocks are close to the market, with 1.02.
 TÜPRAŞ is our safest stock here, and Intel is the riskiest.""",
-    "Recent Developments in Our Companies": """These are the recent developments in our companies.
+    """These are the recent developments in our companies.
 ASELSAN has a record order backlog, so we expect more sales.
-NVIDIA and SpaceX are growing very fast.
 BİM, TÜPRAŞ and the two banks reported good profits.
-Intel's price fell 29 percent after its report, so we expect a recovery. This is a risky choice.""",
-    "Financial Markets and Our Choices": """Now, the financial markets and our choices.
+NVIDIA and SpaceX are growing very fast. Of course, we looked at their sales, not at the personal lives of their CEOs.
+NVIDIA and Intel both make chips, but we chose them for different reasons.
+We chose NVIDIA for its growth. Intel's price fell 29 percent after its report, so we chose it for a recovery.""",
+    """Now, the financial markets and our choices.
 Interest rates in Turkey are high, so we chose a Treasury bill and a TL deposit.
 We expect the dollar to rise, and our debt is in dollars, so we opened a dollar account.
 Inflation is high, so we chose gold and silver to protect our money.
 Most of our companies are growing, so we chose these stocks.""",
-    "Financial Ratios of Our Companies": """These are the financial ratios of our companies for 2025.
+    """These are the financial ratios of our companies for 2025.
 NVIDIA is the strongest one. It has high profit and low debt.
 BİM and TÜPRAŞ have low profit margins, but they sell their inventory fast.
 Our banks look cheap, with a P/E of about 5.
 SpaceX and Intel made a loss. We chose them because we expect growth and recovery.""",
-    "Return on Equity (ROE) – 2025": """Here we compare all our companies with one ratio.
+    """Here we compare all our companies with one ratio.
 NVIDIA is far ahead with 76 percent.
 Akbank and Yapı Kredi are the best Turkish stocks, with about 18 percent.
 Intel and SpaceX are negative, so they are our risky choices.""",
-    "How Will We Pay Our Debt on May 6th?": """How will we pay our debt?
+    """How will we pay our debt?
 We have about 31,000 dollars in total, and we owe 30,000 dollars.
 But only about 12,000 dollars is cash. The rest is in US stocks.
 So we will sell NVIDIA, SpaceX and Intel before May 6th.
 If their prices fall too much, we will use our TL deposit to buy the missing dollars.""",
-    "Our Future Expectations": """These are our future expectations.
+    """These are our future expectations.
 We expect the dollar to rise against the TL. We already have dollars, so we are protected.
 We also expect our stocks to rise.
 We will keep gold and silver to protect our money.
 We will renew the TL deposit, because it is our backup for the debt.""",
-    "Thank You for Listening": "Thank you for listening.",
-}
-for s in prs.slides:
-    s.notes_slide.notes_text_frame.text = NOTES.pop(s.shapes.title.text_frame.text)
-assert not NOTES, list(NOTES)
+    """Thank you for listening.""",
+]
+assert len(NOTES) == len(prs.slides)
+for s, note in zip(prs.slides, NOTES):
+    s.notes_slide.notes_text_frame.text = note
 prs.save(OUT)

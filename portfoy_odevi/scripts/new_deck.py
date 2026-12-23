@@ -113,21 +113,16 @@ def box(slide, x, y, w, h, fill, name, line=None):
 
 def company():
     s = content("Our Company and Our Task")
-    text(s, 0.8, 1.45, W - 1.6, 0.6, ["We own a freight forwarder company."], 24, BLUE, align=PP_ALIGN.LEFT)
-    # 2 x 2 boxes: the situation on the left, the job on the right
-    x1, x2, w, h, gap = 0.8, 6.87, 5.67, 2.1, 0.3
-    for i, (label, big, small, job, todo) in enumerate([
-        ("We have", "7,000,000 TL", "in the bank", "Job 1", "Invest the money"),
-        ("We owe", "30,000 USD", "We must pay it on 6 May 2027", "Job 2", "Be ready to pay\nthe debt in dollars"),
+    x, w, h, gap = 0.8, W - 1.6, 2.35, 0.35
+    for i, (label, big, small) in enumerate([
+        ("We have", "7,000,000 TL", "in the bank"),
+        ("We owe", "30,000 USD", "We must pay it on 6 May 2027"),
     ]):
-        y = 2.25 + i * (h + gap)
-        box(s, x1, y, w, h, "FFFFFF", f"Box {i + 1}", PALE)
-        text(s, x1, y + 0.15, w, 0.45, [label], 20, BLUE)
-        text(s, x1, y + 0.58, w, 0.9, [big], 46, NAVY, True)
-        text(s, x1, y + 1.48, w, 0.45, [small], 20, BLUE)
-        box(s, x2, y, w, h, PALE, f"Job box {i + 1}")
-        text(s, x2, y + 0.15, w, 0.45, [job], 20, BLUE, True)
-        text(s, x2, y + 0.6, w, 1.25, todo.split("\n"), 30, NAVY, True)
+        y = 1.7 + i * (h + gap)
+        box(s, x, y, w, h, "FFFFFF", f"Box {i + 1}", PALE)
+        text(s, x, y + 0.15, w, 0.5, [label], 24, BLUE)
+        text(s, x, y + 0.65, w, 1.05, [big], 56, NAVY, True)
+        text(s, x, y + 1.7, w, 0.5, [small], 24, BLUE)
 
 
 cover()

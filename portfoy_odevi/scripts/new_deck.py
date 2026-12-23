@@ -57,7 +57,8 @@ def wave(slide, base, amp, phase, periods, color, name):
     s.line.fill.background(); flat(s)
 
 
-def cover():
+def big_title(words):
+    """First and last slide: large centred title and three waves."""
     s = prs.slides.add_slide(layout)
     s.background.fill.solid(); s.background.fill.fore_color.rgb = rgb(BG)
     wave(s, 5.55, 0.32, 0.4, 1.0, PALE, "Wave light")
@@ -67,10 +68,15 @@ def cover():
     t.left, t.top, t.width, t.height = Inches(1), Inches(0.9), Inches(W - 2), Inches(2.4)
     tf = t.text_frame
     tf.vertical_anchor = MSO_ANCHOR.MIDDLE
-    tf.text = "Financial Management\vTerm Paper"
+    tf.text = words
     p = tf.paragraphs[0]; p.alignment = PP_ALIGN.CENTER; p.line_spacing = 1.0
     for r in p.runs:
         r.font.size, r.font.bold, r.font.color.rgb = Pt(60), True, rgb(NAVY)
+    return s
+
+
+def cover():
+    s = big_title("Financial Management\vTerm Paper")
     text(s, 2.67, 3.65, 8, 1.1, ["Student Name  –  Student Number"] * 2, 22, BLUE, name="Students")
 
 
@@ -650,18 +656,9 @@ def future():
         text(s, 3.4, y, W - 4.35, h, [words], 18, NAVY, align=PP_ALIGN.LEFT, name=f"Expectation {name}")
 
 
-def conclusion():
-    s = content("Conclusion")
-    cards = [("Our portfolio", "We invested 7,000,000 TL in 5 different categories. We did not put all our money in one place."),
-             ("Our risk", "The average beta of our stocks is 1.38, so they are riskier than the market. Our other assets balance this risk."),
-             ("Our debt", "We will pay the 30,000 USD debt with our USD account and our US stocks. Our TL deposit is the backup."),
-             ("Our expectation", "We expect the USD and our stocks to rise. We hold gold and silver to protect our money.")]
-    w, h, gap = (W - 1.6 - 0.25) / 2, 2.4, 0.25
-    for i, (name, words) in enumerate(cards):
-        x, y = 0.8 + i % 2 * (w + gap), 1.6 + i // 2 * (h + gap)
-        box(s, x, y, w, h, "FFFFFF", f"Card {name}", PALE)
-        text(s, x + 0.2, y + 0.18, w - 0.4, 0.55, [name], 24, BLUE, align=PP_ALIGN.LEFT)
-        text(s, x + 0.2, y + 0.8, w - 0.4, 1.4, [words], 20, NAVY, align=PP_ALIGN.LEFT, name=f"Text {name}")
+def thanks():
+    s = big_title("Thank You for Listening")
+    text(s, 2.67, 3.3, 8, 0.8, ["Any questions?"], 28, BLUE)
 
 
 cover()
@@ -678,5 +675,5 @@ ratios()
 roe_chart()
 debt()
 future()
-conclusion()
+thanks()
 prs.save(OUT)

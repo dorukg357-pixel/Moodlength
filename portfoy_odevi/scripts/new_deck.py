@@ -587,6 +587,69 @@ def roe_chart():
         text(s, x + 0.27, 1.71, 2.0, 0.46, [n], 16, NAVY, align=PP_ALIGN.LEFT)
 
 
+def rich(slide, x, y, w, h, lines, size, name):
+    """Left aligned text; *...* = bold."""
+    b = text(slide, x, y, w, h, [""] * len(lines), size, NAVY, align=PP_ALIGN.LEFT, name=name)
+    for q, line in zip(b.text_frame.paragraphs, lines):
+        for old in q.runs:
+            q._p.remove(old._r)
+        for k, part in enumerate(line.split("*")):
+            if part:
+                r = q.add_run(); r.text = part
+                r.font.size, r.font.bold, r.font.color.rgb = Pt(size), k % 2 == 1, rgb(NAVY)
+
+
+def debt():
+    s = content("How Will We Pay Our Debt on May 6th?")
+    v = {q[0]: q[3] for q in sheet_rows("USD Debt Plan").iter_rows(max_col=5, values_only=True) if q[0]}
+    acc, total, owe = v["USD bank account"], v["Total USD assets"], v["Debt to pay on 06.05.2027 ($)"]
+    fall = v["US stock drop that ends the surplus"]
+    # bar drawn to scale: our USD assets next to the debt
+    parts = [("USD account", acc, "FFE27A", DARK), ("Intel", v["Intel (INTC)"], "3FA9F5", DARK),
+             ("NVIDIA", v["NVIDIA (NVDA)"], "3FA9F5", DARK), ("SpaceX", v["SpaceX (SPCX)"], "3FA9F5", DARK)]
+    assert abs(sum(q[1] for q in parts) - total) < 1e-6
+    x0, k = 3.1, (W - 0.8 - 3.1) / total
+    for y, lab, val in ((1.55, "We have", total), (2.6, "We owe", owe)):
+        text(s, 0.8, y - 0.04, 2.2, 0.42, [lab], 16, BLUE, align=PP_ALIGN.LEFT)
+        text(s, 0.8, y + 0.3, 2.2, 0.55, [f"${val:,.0f}"], 26, NAVY, True, PP_ALIGN.LEFT)
+
+    def bar(x, y, w, fill, name):
+        b = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(0.85))
+        b.name = name; b.fill.solid(); b.fill.fore_color.rgb = rgb(fill)
+        flat(b); b.line.color.rgb = rgb("FFFFFF"); b.line.width = Pt(2)
+
+    x = x0
+    for name, val, fill, col in parts:
+        bar(x, 1.55, val * k, fill, f"Bar {name}")
+        text(s, x, 1.6, val * k, 0.38, [name], 16, col, True, name=f"Bar text {name}")
+        text(s, x, 1.95, val * k, 0.38, [f"${val:,.0f}"], 16, col, name=f"Bar value {name}")
+        x += val * k
+    bar(x0, 2.6, owe * k, NAVY, "Bar debt")
+    text(s, x0, 2.6, owe * k, 0.85, ["Debt"], 18, "FFFFFF", True, name="Bar text debt")
+    rows = [("Do we have enough\nUSD right now?", [f"*Yes, on paper.* Our USD assets are {total / owe:.0%} of the debt.", f"But only ${acc:,.0f} is cash. The rest is in US stocks."]),
+            ("Which security\nwill be sold?", ["*NVIDIA, SpaceX and Intel.* We will sell them before May 6th.", "They are in USD, so we do not need to change TL."]),
+            ("Will we buy\nUSD later?", [f"*Only if we need to.* If US stocks fall more than {fall:.1%},", "we will buy the missing USD with our TL deposit."])]
+    for i, (quest, ans) in enumerate(rows):
+        y = 3.72 + i * 1.03
+        box(s, 0.8, y, W - 1.6, 0.93, "FFFFFF", f"Row {i + 1}", PALE)
+        text(s, 0.95, y, 2.8, 0.93, quest.split("\n"), 18, BLUE, True, PP_ALIGN.LEFT, f"Question {i + 1}")
+        rich(s, 3.9, y, W - 4.8, 0.93, ans, 18, f"Answer {i + 1}")
+
+
+def future():
+    s = content("Our Future Expectations")
+    rows = [("USD", ["We expect the USD to rise against the TL.", "*We already hold USD, so this does not hurt our debt plan.*"]),
+            ("Stocks", ["We expect our stocks to rise.", "*If US stocks rise, we will have more USD than the debt.*"]),
+            ("Gold and silver", ["We hold them to protect our money.", "*We do not plan to sell them for the debt.*"]),
+            ("TL fixed income", ["We will renew the TL deposit, because it is our backup.", "*We will keep the Treasury bill until 06.10.2027.*"])]
+    h = 1.16
+    for i, (name, lines) in enumerate(rows):
+        y = 1.6 + i * (h + 0.14)
+        box(s, 0.8, y, W - 1.6, h, "FFFFFF", f"Row {name}", PALE)
+        text(s, 1.0, y, 2.7, h, [name], 24, NAVY, True, PP_ALIGN.LEFT)
+        rich(s, 3.9, y, W - 4.8, h, lines, 20, f"Expectation {name}")
+
+
 cover()
 company()
 pie_slide()
@@ -599,4 +662,6 @@ developments()
 choices()
 ratios()
 roe_chart()
+debt()
+future()
 prs.save(OUT)

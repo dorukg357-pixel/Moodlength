@@ -5,6 +5,10 @@
 **YENİ SUNUM:** `Term_Paper_Slides.pptx` (scripts/new_deck.py), kullanıcıyla slayt slayt yapılıyor.
 Eski `Portfolio_Term_Paper.pptx/.pdf` ve `Speech.pdf` beğenilmedi, KULLANILMIYOR, rakamları da eski.
 
+Slaytlar: 1 kapak, 2 şirket, 3 pasta, 4 tablo, 5 risk, 6 profiller, 7-8 beta, 9 gelişmeler, 10 seçimler, 11 oranlar,
+12 ROE, 13 borç planı, 14 beklentiler. **Kalan:** 28.12 kapanışından sonra Ending Portfolio slaytı 12 ile 13 ARASINA eklenecek
+(kullanıcı geçici halini istemedi). Slayt 13 şu an 14.12 rakamlarıyla; bitiş rakamlarına geçirilmeli. Sonra kapanış/kaynaklar.
+
 **23.12 değişikliği:** Artan 10,768.57 TL artık ayrı "Cash" değil, USD hesabında (210.19 $).
 USD hesabı 11,921.19 $ = 610,758.23 TL (%8.73). Toplam USD varlık 31,241 $ (%104.1), fazla 1,241 $,
 ABD hisseleri %6.4 düşerse biter. -%10: 691 $ açık (35,384 TL); -%30: 4,555 $ açık (233,350 TL).

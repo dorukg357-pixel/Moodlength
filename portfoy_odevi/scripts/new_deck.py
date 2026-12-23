@@ -459,7 +459,7 @@ def developments():
             ("building-columns", "Akbank", "+18%", "9-month profit", "Low price can rise"),
             ("microchip", "NVIDIA", "+103%", "Q3 sales", "More demand for AI chips"),
             ("rocket", "SpaceX", "+161%", "Q3 sales", "Fast growth"),
-            ("microchip", "Intel", "–29%", "price in one day, after Q3 report", "Price recovery")]
+            ("microchip", "Intel", "–29%", "price after Q3 report", "Price recovery")]
     w, h, gx, gy = 2.76, 2.45, 0.23, 0.2
     for i, (ic, name, big, small, exp) in enumerate(data):
         x, y = 0.8 + (i % 4) * (w + gx), 1.6 + (i // 4) * (h + gy)

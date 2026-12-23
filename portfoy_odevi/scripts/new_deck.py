@@ -477,25 +477,35 @@ def choices():
     groups, _ = read_portfolio("Beginning Portfolio")
     sh = {c: v for c, v, _ in groups}
     pc = lambda *k: f"{sum(sh[c] for c in k):.2%}"
-    data = [("Turkish policy rate: 36%", "TL interest beats inflation", "Treasury bill, TL deposit", pc("TL fixed income")),
-            ("US interest rate: 4.00–4.25%", "USD rises against the TL", "USD account", pc("Foreign currency (USD)")),
-            ("Turkish inflation: about 30%", "Metals protect our money", "Gold and silver", pc("Precious metals")),
-            ("Strong company reports", "Stock prices rise", "Turkish and US stocks", pc("Turkish stocks (BIST)", "US stocks"))]
-    w, h, gap = 3.58, 0.98, 0.5
-    xs = [0.8 + k * (w + gap) for k in range(3)]
-    for x, head_ in zip(xs, ["Recent development", "Our expectation", "Our choice"]):
-        text(s, x, 1.45, w, 0.5, [head_], 20, BLUE, True)
-    for i, (dev, exp, ch, share) in enumerate(data):
-        y = 2.0 + i * (h + 0.2)
-        for k, (x, v) in enumerate(zip(xs, (dev, exp, ch))):
-            box(s, x, y, w, h, NAVY if k == 2 else "FFFFFF", f"Box {v}", None if k == 2 else PALE)
-            if k == 2:
-                text(s, x, y + 0.08, w, 0.5, [share], 24, "FFFFFF", True)
-                text(s, x, y + 0.53, w, 0.38, [v], 16, "FFFFFF")
-            else:
-                text(s, x, y, w, h, [v], 18, NAVY, k == 1)
-                a = s.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, Inches(x + w + 0.1), Inches(y + h / 2 - 0.14), Inches(gap - 0.2), Inches(0.28))
-                a.name = "Arrow"; a.fill.solid(); a.fill.fore_color.rgb = rgb(SKY); a.line.fill.background(); flat(a)
+    # (share, name, sentences); *...* = bold
+    data = [(pc("TL fixed income"), "TL fixed income",
+             "The Turkish policy rate is 36%, so we expect TL interest to beat inflation. "
+             "That is why we chose *a Treasury bill and a TL deposit.*"),
+            (pc("Foreign currency (USD)"), "USD",
+             "The US interest rate went up, so we expect the USD to rise against the TL. "
+             "That is why we chose *a USD account.*"),
+            (pc("Precious metals"), "Precious metals",
+             "Inflation in Turkey is about 30%, so we want to protect our money. "
+             "That is why we chose *gold and silver.*"),
+            (pc("Turkish stocks (BIST)", "US stocks"), "Stocks",
+             "Most of our companies reported growth, so we expect stock prices to rise. "
+             "That is why we chose *5 Turkish and 3 US stocks.*")]
+    h, lw = 1.16, 2.5
+    for i, (share, name, words) in enumerate(data):
+        y = 1.6 + i * (h + 0.14)
+        box(s, 0.8, y, W - 1.6, h, "FFFFFF", f"Row {name}", PALE)
+        text(s, 0.85, y + 0.12, lw, 0.58, [share], 30, NAVY, True)
+        text(s, 0.85, y + 0.66, lw, 0.38, [name], 16, BLUE)
+        b = text(s, 0.8 + lw + 0.2, y, W - 1.6 - lw - 0.4, h, [""], 20, NAVY, align=PP_ALIGN.LEFT, name=f"Reason {name}")
+        first, second = words.split(" That is why ")
+        for j, line in enumerate((first, "That is why " + second)):
+            q = b.text_frame.paragraphs[0] if j == 0 else b.text_frame.add_paragraph()
+            for old in q.runs:
+                q._p.remove(old._r)
+            for k, part in enumerate(line.split("*")):
+                if part:
+                    r = q.add_run(); r.text = part
+                    r.font.size, r.font.bold, r.font.color.rgb = Pt(20), k % 2 == 1, rgb(NAVY)
 
 
 cover()

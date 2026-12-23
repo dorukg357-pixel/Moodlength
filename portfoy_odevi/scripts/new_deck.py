@@ -587,18 +587,6 @@ def roe_chart():
         text(s, x + 0.27, 1.71, 2.0, 0.46, [n], 16, NAVY, align=PP_ALIGN.LEFT)
 
 
-def rich(slide, x, y, w, h, lines, size, name):
-    """Left aligned text; *...* = bold."""
-    b = text(slide, x, y, w, h, [""] * len(lines), size, NAVY, align=PP_ALIGN.LEFT, name=name)
-    for q, line in zip(b.text_frame.paragraphs, lines):
-        for old in q.runs:
-            q._p.remove(old._r)
-        for k, part in enumerate(line.split("*")):
-            if part:
-                r = q.add_run(); r.text = part
-                r.font.size, r.font.bold, r.font.color.rgb = Pt(size), k % 2 == 1, rgb(NAVY)
-
-
 def debt():
     s = content("How Will We Pay Our Debt on May 6th?")
     v = {q[0]: q[3] for q in sheet_rows("USD Debt Plan").iter_rows(max_col=5, values_only=True) if q[0]}
@@ -633,7 +621,7 @@ def debt():
         text(s, x, 5.62, bw / 2, 0.36, [lab], 16, BLUE)
         text(s, x, 5.93, bw / 2, 0.55, [f"${val:,.0f}"], 26, NAVY, True, name=f"{lab} value")
     # right: the three questions
-    rows = [("Do we have enough USD right now?", [f"Yes, on paper. Our USD assets are {total / owe:.0%} of the debt.", f"But only ${acc:,.0f} is cash. The rest is in US stocks."]),
+    rows = [("Do we have enough USD right now?", [f"Yes, on paper. Our USD assets are ${total:,.0f}.", f"But only ${acc:,.0f} is cash. The rest is in US stocks."]),
             ("Which security will be sold for USD?", ["NVIDIA, SpaceX and Intel, before May 6th.", "They are in USD, so we do not need to change TL."]),
             ("Will we buy USD later?", [f"Only if US stocks fall more than {fall:.1%}.", "Then we will buy the missing USD with our TL deposit."])]
     x, w, h = 0.8 + bw + 0.25, W - 1.6 - bw - 0.25, 1.55
@@ -646,16 +634,20 @@ def debt():
 
 def future():
     s = content("Our Future Expectations")
-    rows = [("USD", ["We expect the USD to rise against the TL.", "*We already hold USD, so this does not hurt our debt plan.*"]),
-            ("Stocks", ["We expect our stocks to rise.", "*If US stocks rise, we will have more USD than the debt.*"]),
-            ("Gold and silver", ["We hold them to protect our money.", "*We do not plan to sell them for the debt.*"]),
-            ("TL fixed income", ["We will renew the TL deposit, because it is our backup.", "*We will keep the Treasury bill until 06.10.2027.*"])]
+    rows = [("USD", "We expect the USD to gain value against the TL in general, because inflation in Turkey is higher than "
+                    "in the US. Our debt is also in USD, so holding USD now protects us."),
+            ("Stocks", "We expect our stocks to rise, because most of our companies are growing. If our US stocks rise, "
+                       "we will have more USD than we need for the debt."),
+            ("Gold and silver", "We hold gold and silver to protect our money from inflation. We do not expect a quick profit "
+                                "from them, and we do not plan to sell them for the debt."),
+            ("TL fixed income", "We expect TL interest to stay above inflation. We will renew the TL deposit, because it is our "
+                                "backup for the debt. We will keep the Treasury bill until 06.10.2027.")]
     h = 1.16
-    for i, (name, lines) in enumerate(rows):
+    for i, (name, words) in enumerate(rows):
         y = 1.6 + i * (h + 0.14)
         box(s, 0.8, y, W - 1.6, h, "FFFFFF", f"Row {name}", PALE)
-        text(s, 1.0, y, 2.7, h, [name], 24, NAVY, True, PP_ALIGN.LEFT)
-        rich(s, 3.9, y, W - 4.8, h, lines, 20, f"Expectation {name}")
+        text(s, 1.0, y, 2.4, h, [name], 22, BLUE, align=PP_ALIGN.LEFT)
+        text(s, 3.4, y, W - 4.35, h, [words], 18, NAVY, align=PP_ALIGN.LEFT, name=f"Expectation {name}")
 
 
 cover()

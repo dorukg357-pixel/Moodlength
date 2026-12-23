@@ -292,15 +292,14 @@ def risks():
             icon(s, ic, x1 + 1.45 + k * 0.9, cy, 0.7, PALE, label, 12)
     # right: the two kinds of risk
     hh = (h - 0.2) / 2
-    for k, (name, what, div) in enumerate([
-        ("Systematic risk", "Risk of the whole market: war, inflation, politics", "Diversification cannot remove it."),
-        ("Unsystematic risk", "Risk of one company: a bad profit report", "Diversification can remove it."),
+    for k, (name, examples) in enumerate([
+        ("Systematic risk", "War, inflation, politics"),
+        ("Unsystematic risk", "Strikes, lawsuits, bad profit reports"),
     ]):
         yy = y + k * (hh + 0.2)
         box(s, x2, yy, w, hh, "FFFFFF", f"Box {name}", PALE)
-        text(s, x2 + 0.15, yy + 0.12, w - 0.3, 0.55, [name], 26, NAVY, True, PP_ALIGN.LEFT)
-        text(s, x2 + 0.15, yy + 0.68, w - 0.3, 0.42, [what], 18, BLUE, align=PP_ALIGN.LEFT)
-        text(s, x2 + 0.15, yy + 1.1, w - 0.3, 0.42, [div], 18, NAVY, True, PP_ALIGN.LEFT)
+        text(s, x2, yy + 0.24, w, 0.6, [name], 26, NAVY, True)
+        text(s, x2, yy + 0.86, w, 0.5, [examples], 20, BLUE)
     # numbers under the pictures
     left = [(f"{len(st)} stocks", "in 2 countries"), (f"{max(r[1] for r in st):.2%}", "maximum in one stock")]
     right = [(f"{beta:.2f}", "average beta of our stocks"), (f"{sum(r[1] for r in st):.2%}", "of our money is in stocks")]
@@ -317,26 +316,25 @@ def profiles():
     ws = sheet_rows("Risk Profiles")
     names = [ws.cell(i, 2).value for i in range(21, 26)]
     cols = ["1F4E79", "5B8C2A", "F2C200", "E08A1E", "3FA9F5"]
-    lw, d, row, y0 = 2.75, 1.5, 0.34, 3.5   # label column, pie size, row height, first row
-    cw = (W - 1.6 - lw) / 5
+    lw, d, row, y0 = 2.4, 1.93, 0.42, 4.0   # label column, pie size, row height, first row
+    cw = (12.95 - 0.8 - lw) / 5
     for i, (n, c) in enumerate(zip(names, cols)):
-        box(s, 0.9, y0 + i * row + 0.06, 0.22, 0.22, c, f"Colour {n}")
-        text(s, 1.15, y0 + i * row, lw - 0.3, row, [n], 16, NAVY, align=PP_ALIGN.LEFT)
-    stocks = []
+        box(s, 0.9, y0 + i * row + 0.09, 0.24, 0.24, c, f"Colour {n}")
+        text(s, 1.15, y0 + i * row, lw + 0.2, row, [n], 18, NAVY, align=PP_ALIGN.LEFT)
+    text(s, 1.15, y0 + 5 * row + 0.06, lw, 0.48, ["Total stocks"], 20, NAVY, True, PP_ALIGN.LEFT)
     for j in range(5):
         x, name = 0.8 + lw + j * cw, ws.cell(20, 5 + 2 * j).value
         v = [ws.cell(i, 5 + 2 * j).value or 0 for i in range(21, 26)]
         me = name == "Our portfolio"
         fmt = "{:.2%}" if me else "{:.0%}"
-        stocks.append((name, v[0] + v[4], fmt.format(v[0] + v[4]), me))
         if me:
-            box(s, x + 0.02, 1.45, cw - 0.04, 3.82, "FFFFFF", "Our portfolio box", BLUE)
-        text(s, x - 0.1, 1.48, cw + 0.2, 0.42, [name], 16, NAVY, True)
+            box(s, x + 0.01, 1.45, cw - 0.02, 5.28, "FFFFFF", "Our portfolio box", BLUE)
+        text(s, x - 0.1, 1.5, cw + 0.2, 0.45, [name], 18, NAVY, True)
         keep = [i for i in range(5) if v[i]]
         cd = CategoryChartData(number_format="0.00%" if me else "0%")
         cd.categories = [names[i] for i in keep]
         cd.add_series(name, [v[i] for i in keep])
-        gf = s.shapes.add_chart(XL_CHART_TYPE.PIE, Inches(x + (cw - d) / 2), Inches(1.92), Inches(d), Inches(d), cd)
+        gf = s.shapes.add_chart(XL_CHART_TYPE.PIE, Inches(x + (cw - d) / 2), Inches(1.98), Inches(d), Inches(d), cd)
         gf.name = f"Pie {name}"
         ch = gf.chart
         ch.has_legend = ch.has_title = False
@@ -345,24 +343,10 @@ def profiles():
             pt.format.fill.solid(); pt.format.fill.fore_color.rgb = rgb(cols[i])
             pt.format.line.color.rgb = rgb("FFFFFF"); pt.format.line.width = Pt(1.25)
         for i in range(5):
-            text(s, x, y0 + i * row, cw, row, [fmt.format(v[i]) if v[i] else "–"], 16, NAVY, me, name=f"{name} {names[i]}")
-    # risk scale: the share of stocks, drawn to scale from 0% to 100%
-    sx, sw, sy = 2.55, 8.25, 6.12
-    bar = box(s, sx, sy - 0.06, sw, 0.12, PALE, "Risk scale")
-    bar.adjustments[0] = 0.5
-    bar.fill.gradient(); bar.fill.gradient_angle = 0
-    for stop, c in zip(bar.fill.gradient_stops, (PALE, NAVY)):
-        stop.color.rgb = rgb(c)
-    text(s, 0.8, sy - 0.42, 1.65, 0.84, ["Lower risk", "Less in stocks"], 14, BLUE, align=PP_ALIGN.LEFT)
-    text(s, sx + sw + 0.1, sy - 0.42, 1.65, 0.84, ["Higher risk", "More in stocks"], 14, BLUE, align=PP_ALIGN.RIGHT)
-    for name, share, label, me in stocks:
-        cx, dd = sx + sw * share, 0.34 if me else 0.22
-        o = s.shapes.add_shape(MSO_SHAPE.OVAL, Inches(cx - dd / 2), Inches(sy - dd / 2), Inches(dd), Inches(dd))
-        o.name = f"Point {name}"; o.fill.solid(); flat(o)
-        o.fill.fore_color.rgb = rgb("F2C200" if me else "FFFFFF")
-        o.line.color.rgb = rgb(NAVY); o.line.width = Pt(2)
-        text(s, cx - 0.8, sy - 0.62, 1.6, 0.42, [label], 18 if me else 15, NAVY, True, name=f"Scale {name} value")
-        text(s, cx - 0.8, sy + 0.18, 1.6, 0.36, [name], 13, NAVY, me, name=f"Scale {name}")
+            text(s, x, y0 + i * row, cw, row, [fmt.format(v[i]) if v[i] else "–"], 18, NAVY, me, name=f"{name} {names[i]}")
+        text(s, x, y0 + 5 * row + 0.06, cw, 0.48, [fmt.format(v[0] + v[4])], 20, NAVY, True, name=f"{name} total stocks")
+    ln = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(0.9), Inches(y0 + 5 * row + 0.03), Inches(12.95), Inches(y0 + 5 * row + 0.03))
+    flat(ln); ln.line.color.rgb = rgb(SKY); ln.line.width = Pt(1)
 
 
 cover()

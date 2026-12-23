@@ -2,6 +2,8 @@
 import math, os, re
 import openpyxl
 from pptx.oxml import parse_xml
+from pptx.chart.data import CategoryChartData
+from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION
 from pptx import Presentation
 from pptx.util import Inches, Pt, Emu
 from pptx.dml.color import RGBColor
@@ -140,7 +142,7 @@ def cell(c, value, size=14, color=NAVY, bold=False, align=PP_ALIGN.RIGHT, fill="
         r.font.size, r.font.bold, r.font.color.rgb = Pt(size), bold, rgb(color)
     pr = c._tc.get_or_add_tcPr()
     ns = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"'
-    for k, (tag, w) in enumerate([("lnL", 0), ("lnR", 0), ("lnT", 0), ("lnB", 9525)]):
+    for k, (tag, w) in enumerate([("lnL", 0), ("lnR", 0), ("lnT", 0), ("lnB", 12700 if line else 0)]):
         body = f'<a:solidFill><a:srgbClr val="{line}"/></a:solidFill>' if w else "<a:noFill/>"
         pr.insert(k, parse_xml(f'<a:{tag} {ns} w="{w}">{body}</a:{tag}>'))
 
@@ -165,6 +167,46 @@ def read_portfolio(sheet):
             rows.append(r)
 
 
+# one colour per category, the same on every slide
+CAT = {"Turkish stocks (BIST)": NAVY, "TL fixed income": BLUE, "Foreign currency (USD)": "A9CDEB",
+       "Precious metals": "3E9DB0", "US stocks": "6BA3D6"}
+
+
+def pie_slide():
+    s = content("Beginning Portfolio by Category – 14.12.2026")
+    groups, total = read_portfolio("Beginning Portfolio")
+    share = {c: (sh, sum(x[5] for x in rows)) for c, sh, rows in groups}
+    cd = CategoryChartData(number_format="0.00%")
+    cd.categories = list(CAT)
+    cd.add_series("Share", [share[c][0] for c in CAT])
+    gf = s.shapes.add_chart(XL_CHART_TYPE.PIE, Inches(0.8), Inches(1.5), Inches(5.3), Inches(5.3), cd)
+    gf.name = "Beginning portfolio pie"
+    ch = gf.chart
+    ch.has_legend = ch.has_title = False
+    plot = ch.plots[0]; plot.has_data_labels = True
+    for i, (c, col) in enumerate(CAT.items()):
+        pt = plot.series[0].points[i]
+        pt.format.fill.solid(); pt.format.fill.fore_color.rgb = rgb(col)
+        pt.format.line.color.rgb = rgb("FFFFFF"); pt.format.line.width = Pt(2)
+    dl = plot.series[0].data_labels
+    dl.show_value, dl.show_percentage, dl.number_format, dl.number_format_is_linked = True, False, "0.00%", False
+    dl.position = XL_LABEL_POSITION.INSIDE_END
+    dl.font.size, dl.font.bold, dl.font.color.rgb = Pt(18), True, rgb("FFFFFF")
+    for i in (2, 4):  # dark text on the light slices
+        lab = plot.series[0].points[i].data_label
+        lab.font.size, lab.font.bold, lab.font.color.rgb = Pt(18), True, rgb(NAVY)
+        lab.position = XL_LABEL_POSITION.INSIDE_END
+    x, y, h = 6.75, 1.85, 0.72
+    for i, (c, col) in enumerate(CAT.items()):
+        yy = y + i * h
+        box(s, x, yy + 0.17, 0.32, 0.32, col, f"Colour {c}")
+        text(s, x + 0.45, yy, 3.0, 0.66, [c], 20, NAVY, align=PP_ALIGN.LEFT)
+        text(s, x + 3.35, yy, 2.43, 0.66, [f"{share[c][1]:,.0f} TL"], 20, NAVY, True, PP_ALIGN.RIGHT, f"Value {c}")
+    box(s, x, y + 5 * h + 0.15, 5.78, 0.75, PALE, "Total box")
+    text(s, x + 0.1, y + 5 * h + 0.19, 2, 0.66, ["Total"], 22, NAVY, True, PP_ALIGN.LEFT)
+    text(s, x + 2.4, y + 5 * h + 0.19, 3.38, 0.66, [f"{total:,.0f} TL"], 22, NAVY, True, PP_ALIGN.RIGHT, "Total value")
+
+
 def beginning():
     s = content("Beginning Portfolio – 14.12.2026")
     groups, total = read_portfolio("Beginning Portfolio")
@@ -183,20 +225,21 @@ def beginning():
         cell(tb.cell(0, i), h, 14, "FFFFFF", True, PP_ALIGN.LEFT if i < 2 else PP_ALIGN.RIGHT, NAVY, NAVY)
     y = 1
     for k, (cat, share, rows) in enumerate(groups):
-        fill, y0 = ("FFFFFF", "EEF5FB")[k % 2], y
-        for name, sh, price, cur, qty, val in rows:
+        fill, y0 = "FFFFFF", y
+        for m, (name, sh, price, cur, qty, val) in enumerate(rows):
+            line = SKY if m == len(rows) - 1 else None  # lines only between categories
             deposit, usd = name.startswith("TL "), name.startswith("USD ")  # money: no unit price
             q = f"{qty:,.2f}" if "gram" in name else f"{qty:,.0f}"
             vals = [name, "–" if deposit else ("$ " if cur == "USD" else "") + f"{price:,.2f}",
                     "–" if deposit or usd else q, f"{val:,.2f}", f"{sh:.2%}"]
             for i, v in enumerate(vals, 1):
-                cell(tb.cell(y, i), v, fill=fill, align=PP_ALIGN.LEFT if i == 1 else PP_ALIGN.RIGHT, bold=i == 5)
+                cell(tb.cell(y, i), v, fill=fill, align=PP_ALIGN.LEFT if i == 1 else PP_ALIGN.RIGHT, bold=i == 5, line=line)
             y += 1
         short = cat.replace("Foreign currency (USD)", "Foreign currency")
         label = [short, f"{share:.2%}"] if len(rows) > 1 else short
-        cell(tb.cell(y0, 0), label, 14, BLUE, True, PP_ALIGN.LEFT, fill)
+        cell(tb.cell(y0, 0), label, 14, BLUE, True, PP_ALIGN.LEFT, fill, SKY)
         for j in range(y0 + 1, y):
-            cell(tb.cell(j, 0), "", fill=fill)
+            cell(tb.cell(j, 0), "", fill=fill, line=SKY if j == y - 1 else None)
         if y - y0 > 1:
             tb.cell(y0, 0).merge(tb.cell(y - 1, 0))
     for i, v in enumerate(["Total", "", "", "", f"{total:,.2f}", "100.00%"]):
@@ -207,5 +250,6 @@ def beginning():
 
 cover()
 company()
+pie_slide()
 beginning()
 prs.save(OUT)

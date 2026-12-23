@@ -12,6 +12,10 @@ from pptx.enum.shapes import MSO_SHAPE, MSO_CONNECTOR
 from pptx.oxml.ns import qn
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "Term_Paper_Slides.pptx")
+# --names: real names from data/students.txt, saved to a separate file. Both files stay out of the public repository.
+NAMES = "--names" in __import__("sys").argv
+if NAMES:
+    OUT = OUT.replace(".pptx", "_Final.pptx")
 NAVY, BLUE, SKY, PALE, BG = "12355B", "2F6DA8", "8DBBE0", "CFE2F3", "F7FAFD"
 W, H = 13.333, 7.5
 rgb = RGBColor.from_string
@@ -77,7 +81,14 @@ def big_title(words):
 
 def cover():
     s = big_title("Financial Management\vTerm Paper")
-    text(s, 2.67, 3.65, 8, 1.1, ["Student Name  –  Student Number"] * 2, 22, BLUE, name="Students")
+    s.shapes.title.top = Inches(0.6)
+    rows = [("Student Name", "Student Number")] * 5
+    if NAMES:
+        with open(os.path.join(os.path.dirname(__file__), "..", "data", "students.txt"), encoding="utf-8") as f:
+            rows = [q.strip().rsplit(" ", 1) for q in f if q.strip()]
+    # names and numbers in two straight columns; the block is centred
+    text(s, 3.2, 3.15, 5.2, 1.85, [q[0] for q in rows], 20, BLUE, align=PP_ALIGN.LEFT, name="Student names")
+    text(s, 8.13, 3.15, 2.0, 1.85, [q[1] for q in rows], 20, BLUE, align=PP_ALIGN.RIGHT, name="Student numbers")
 
 
 def text(slide, x, y, w, h, lines, size, color, bold=False, align=PP_ALIGN.CENTER, name=None):

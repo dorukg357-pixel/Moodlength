@@ -8,6 +8,9 @@ Eski `Portfolio_Term_Paper.pptx/.pdf` ve `Speech.pdf` beğenilmedi, KULLANILMIYO
 Slaytlar: 1 kapak, 2 şirket, 3 pasta, 4 tablo, 5 risk, 6 profiller, 7-8 beta, 9 gelişmeler, 10 seçimler, 11 oranlar,
 12 ROE, 13 borç planı, 14 beklentiler, 15 teşekkür (Conclusion istenmedi). **Kalan:** 28.12 kapanışından sonra Ending Portfolio slaytı 12 ile 13 ARASINA eklenecek
 (kullanıcı geçici halini istemedi). Slayt 13 şu an 14.12 rakamlarıyla; bitiş rakamlarına geçirilmeli. Kaynak slaytı İSTENMİYOR.
+TESLİM DOSYASI: `python3 scripts/new_deck.py --names` -> Term_Paper_Slides_Final.pptx (kapakta isimler). Depo herkese açık:
+data/students.txt ve _Final dosyası gitignore'da, commit EDİLMEZ. students.txt yoksa kullanıcının sohbette attığı listeden yeniden yazılır.
+
 Konuşma metni PowerPoint notlarında (new_deck.py NOTES, sadece İngilizce, toplam ~6 dk). 28.12'den sonra: Ending Portfolio notu ekle,
 slayt 13 notundaki 31,000 / 12,000 dolar rakamlarını kontrol et. Eski Speech.pdf kullanılmıyor. Notlarda terim TANIMI yapılmayacak (hoca biliyor), sadece bizim durumumuz.
 

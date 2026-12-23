@@ -8,7 +8,7 @@ from pptx import Presentation
 from pptx.util import Inches, Pt, Emu
 from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
-from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.shapes import MSO_SHAPE, MSO_CONNECTOR
 from pptx.oxml.ns import qn
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "Term_Paper_Slides.pptx")
@@ -168,8 +168,21 @@ def read_portfolio(sheet):
 
 
 # one colour per category, the same on every slide
-CAT = {"Turkish stocks (BIST)": NAVY, "TL fixed income": BLUE, "Foreign currency (USD)": "A9CDEB",
-       "Precious metals": "3E9DB0", "US stocks": "6BA3D6"}
+CAT = {"Turkish stocks (BIST)": "1F4E79", "TL fixed income": "F2C200", "Foreign currency (USD)": "FFE27A",
+       "Precious metals": "E08A1E", "US stocks": "3FA9F5"}
+DARK = "262626"
+
+
+def pie_labels(series, size, fmt, white):
+    """Labels inside the slices: white text on the dark slices (indexes in `white`), dark text on the others."""
+    dl = series.data_labels
+    dl.show_value, dl.show_percentage, dl.number_format, dl.number_format_is_linked = True, False, fmt, False
+    dl.position = XL_LABEL_POSITION.INSIDE_END
+    dl.font.size, dl.font.bold, dl.font.color.rgb = Pt(size), True, rgb(DARK)
+    for i in white:
+        lab = series.points[i].data_label
+        lab.font.size, lab.font.bold, lab.font.color.rgb = Pt(size), True, rgb("FFFFFF")
+        lab.position = XL_LABEL_POSITION.INSIDE_END
 
 
 def pie_slide():
@@ -188,14 +201,7 @@ def pie_slide():
         pt = plot.series[0].points[i]
         pt.format.fill.solid(); pt.format.fill.fore_color.rgb = rgb(col)
         pt.format.line.color.rgb = rgb("FFFFFF"); pt.format.line.width = Pt(2)
-    dl = plot.series[0].data_labels
-    dl.show_value, dl.show_percentage, dl.number_format, dl.number_format_is_linked = True, False, "0.00%", False
-    dl.position = XL_LABEL_POSITION.INSIDE_END
-    dl.font.size, dl.font.bold, dl.font.color.rgb = Pt(18), True, rgb("FFFFFF")
-    for i in (2, 4):  # dark text on the light slices
-        lab = plot.series[0].points[i].data_label
-        lab.font.size, lab.font.bold, lab.font.color.rgb = Pt(18), True, rgb(NAVY)
-        lab.position = XL_LABEL_POSITION.INSIDE_END
+    pie_labels(plot.series[0], 18, "0.00%", {0})
     x, y, h = 6.75, 1.85, 0.72
     for i, (c, col) in enumerate(CAT.items()):
         yy = y + i * h
@@ -230,7 +236,7 @@ def beginning():
             line = SKY if m == len(rows) - 1 else None  # lines only between categories
             deposit, usd = name.startswith("TL "), name.startswith("USD ")  # money: no unit price
             q = f"{qty:,.2f}" if "gram" in name else f"{qty:,.0f}"
-            vals = [name, "–" if deposit else ("$ " if cur == "USD" else "") + f"{price:,.2f}",
+            vals = [name, ("$ " if cur == "USD" else "₺ ") + f"{val if deposit else price:,.2f}",
                     "–" if deposit or usd else q, f"{val:,.2f}", f"{sh:.2%}"]
             for i, v in enumerate(vals, 1):
                 cell(tb.cell(y, i), v, fill=fill, align=PP_ALIGN.LEFT if i == 1 else PP_ALIGN.RIGHT, bold=i == 5, line=line)
@@ -248,8 +254,81 @@ def beginning():
          12, BLUE, align=PP_ALIGN.LEFT, name="Note")
 
 
+def sheet_rows(name):
+    wb = openpyxl.load_workbook(os.path.join(os.path.dirname(__file__), "..", "Portfolio_Term_Paper.xlsx"), data_only=True)
+    return wb[name]
+
+
+def risks():
+    s = content("Systematic and Unsystematic Risk")
+    groups, _ = read_portfolio("Beginning Portfolio")
+    st = [x for c, _, rows in groups if "stocks" in c for x in rows]
+    beta = next(q[5].value for q in sheet_rows("Beta").iter_rows() if q[0].value == "Stock portfolio average")
+    w, y, h = 5.67, 1.6, 5.15
+    data = [("Unsystematic risk", "Risk of one company", "Example: a bad profit report",
+             "Diversification can remove it",
+             [(str(len(st)), "stocks in 2 countries"), (f"{max(x[1] for x in st):.2%}", "in our largest stock")]),
+            ("Systematic risk", "Risk of the whole market", "Example: war, inflation",
+             "Diversification cannot remove it",
+             [(f"{beta:.2f}", "average beta of our stocks"), (f"{sum(x[1] for x in st):.2%}", "of our money is in stocks")])]
+    for i, (name, what, ex, div, stats) in enumerate(data):
+        x = 0.8 + i * (w + 0.4)
+        box(s, x, y, w, h, "FFFFFF", f"Box {name}", PALE)
+        text(s, x, y + 0.2, w, 0.6, [name], 30, NAVY, True)
+        text(s, x, y + 0.85, w, 0.5, [what], 22, BLUE)
+        text(s, x, y + 1.33, w, 0.5, [ex], 20, BLUE)
+        box(s, x + 0.3, y + 2.1, w - 0.6, 0.7, PALE, f"Band {name}")
+        text(s, x + 0.3, y + 2.17, w - 0.6, 0.56, [div], 22, NAVY, True)
+        text(s, x, y + 2.98, w, 0.45, ["In our portfolio"], 18, BLUE)
+        for k, (big, small) in enumerate(stats):
+            xx = x + 0.2 + k * (w - 0.4) / 2
+            text(s, xx, y + 3.42, (w - 0.4) / 2, 0.85, [big], 40, NAVY, True)
+            text(s, xx, y + 4.27, (w - 0.4) / 2, 0.5, [small], 16, BLUE)
+
+
+def profiles():
+    s = content("Our Portfolio and the Risk Profiles – 14.12.2026")
+    ws = sheet_rows("Risk Profiles")
+    names = [ws.cell(i, 2).value for i in range(21, 26)]
+    cols = ["1F4E79", "5B8C2A", "F2C200", "E08A1E", "3FA9F5"]
+    text(s, 0.8, 1.4, W - 1.6, 0.55, ["Our portfolio is between Conservative and Balanced."], 24, BLUE, align=PP_ALIGN.LEFT)
+    lw, d, row, y0 = 2.75, 1.72, 0.38, 4.22   # label column, pie size, row height, first row
+    cw = (W - 1.6 - lw) / 5
+    for i, (n, c) in enumerate(zip(names, cols)):
+        box(s, 0.9, y0 + i * row + 0.08, 0.22, 0.22, c, f"Colour {n}")
+        text(s, 1.15, y0 + i * row, lw - 0.3, row, [n], 16, NAVY, align=PP_ALIGN.LEFT)
+    text(s, 1.15, y0 + 5 * row + 0.05, lw - 0.3, 0.42, ["Total stocks"], 18, NAVY, True, PP_ALIGN.LEFT)
+    for j in range(5):
+        x, name = 0.8 + lw + j * cw, ws.cell(20, 5 + 2 * j).value
+        v = [ws.cell(i, 5 + 2 * j).value or 0 for i in range(21, 26)]
+        me = name == "Our portfolio"
+        fmt = "{:.2%}" if me else "{:.0%}"
+        if me:
+            box(s, x + 0.02, 1.98, cw - 0.04, 4.7, "FFFFFF", "Our portfolio box", BLUE)
+        text(s, x - 0.1, 2.02, cw + 0.2, 0.42, [name], 16, NAVY, True)
+        keep = [i for i in range(5) if v[i]]
+        cd = CategoryChartData(number_format="0.00%" if me else "0%")
+        cd.categories = [names[i] for i in keep]
+        cd.add_series(name, [v[i] for i in keep])
+        gf = s.shapes.add_chart(XL_CHART_TYPE.PIE, Inches(x + (cw - d) / 2), Inches(2.44), Inches(d), Inches(d), cd)
+        gf.name = f"Pie {name}"
+        ch = gf.chart
+        ch.has_legend = ch.has_title = False
+        for k, i in enumerate(keep):
+            pt = ch.plots[0].series[0].points[k]
+            pt.format.fill.solid(); pt.format.fill.fore_color.rgb = rgb(cols[i])
+            pt.format.line.color.rgb = rgb("FFFFFF"); pt.format.line.width = Pt(1.25)
+        for i in range(5):
+            text(s, x, y0 + i * row, cw, row, [fmt.format(v[i]) if v[i] else "–"], 16, NAVY, me, name=f"{name} {names[i]}")
+        text(s, x, y0 + 5 * row + 0.05, cw, 0.42, [fmt.format(v[0] + v[4])], 18, NAVY, True, name=f"{name} total stocks")
+    ln = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(0.9), Inches(y0 + 5 * row + 0.02), Inches(W - 0.8), Inches(y0 + 5 * row + 0.02))
+    flat(ln); ln.line.color.rgb = rgb(SKY); ln.line.width = Pt(1)
+
+
 cover()
 company()
 pie_slide()
 beginning()
+risks()
+profiles()
 prs.save(OUT)

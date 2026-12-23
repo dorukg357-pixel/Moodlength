@@ -103,7 +103,11 @@ for name, rr in asset_rows.items():
 # category summary + pie chart (to the right)
 ws["I6"] = "Category"; ws["J6"] = "Value (TL)"; ws["K6"] = "%"
 for c in ("I6", "J6", "K6"): ws[c].font = B; ws[c].border = Border(bottom=med)
-for i, (cat, rr) in enumerate(sub_rows.items(), 7):
+# same slice order and colours as the example graph in the assignment; the short-term investments are shades of yellow
+PIE = [("Turkish stocks (BIST)", "1F4E79"), ("TL fixed income", "F2C200"), ("Foreign currency (USD)", "FFE27A"),
+       ("Cash", "FFF3C4"), ("Precious metals", "E08A1E"), ("US stocks", "3FA9F5")]
+assert {c for c, _ in PIE} == set(sub_rows)
+for i, (cat, rr) in enumerate([(c, sub_rows[c]) for c, _ in PIE], 7):
     ws.cell(i, 9, cat); ws.cell(i, 10, f"=F{rr}").number_format = NUM
     ws.cell(i, 11, f"=B{rr}").number_format = PCT
 last = 6 + len(sub_rows)
@@ -116,15 +120,15 @@ pie = PieChart()
 pie.title = f"Beginning Portfolio – {DATE}"
 pie.add_data(Reference(ws, min_col=10, min_row=6, max_row=last), titles_from_data=True)
 pie.set_categories(Reference(ws, min_col=9, min_row=7, max_row=last))
-cols = ["5B8C2A", "F2C200", "E08A1E", "1F4E79", "3FA9F5", "9E9E9E"]
+cols = [c for _, c in PIE]
 s = pie.series[0]
 for i, cc in enumerate(cols):
     pt = DataPoint(idx=i); pt.graphicalProperties.solidFill = cc
     pt.graphicalProperties.line.solidFill = "FFFFFF"; s.dPt.append(pt)
 s.dLbls = DataLabelList(); s.dLbls.showPercent = True; s.dLbls.showVal = False
 s.dLbls.showCatName = False; s.dLbls.showSerName = False; s.dLbls.showLeaderLines = True
-s.dLbls.numFmt = "0.0%"; s.dLbls.showLegendKey = False
-s.dLbls.dLbl = [DataLabel(idx=5, showVal=False, showPercent=False, showCatName=False, showSerName=False, showLegendKey=False)]  # hide the tiny 0.15% cash label
+s.dLbls.dLblPos = "outEnd"; s.dLbls.numFmt = "0.00%"; s.dLbls.showLegendKey = False
+s.dLbls.dLbl = [DataLabel(idx=3, showVal=False, showPercent=False, showCatName=False, showSerName=False, showLegendKey=False)]  # hide the tiny 0.15% cash label
 pie.legend.position = "b"; pie.height = 11; pie.width = 15
 ws.add_chart(pie, f"I{last + 3}")
 
@@ -305,15 +309,15 @@ rp = wb.create_sheet("Risk Profiles", 1)
 rp.merge_cells("A1:T1"); rp["A1"] = f"Our Portfolio vs the Example Risk Profiles – {DATE}"
 rp["A1"].fill = GREEN; rp["A1"].font = WH; rp["A1"].alignment = Alignment(horizontal="center")
 for c in range(1, 21): rp.column_dimensions[L(c)].width = 10
-cats_rp = [("Turkish stock (BIST)", "1F4E79"), ("Foreign stock (US)", "3FA9F5"), ("Bond", "5B8C2A"),
-           ("Short-term investments", "F2C200"), ("Precious metals", "E08A1E")]
+cats_rp = [("Turkish stock (BIST)", "1F4E79"), ("Bond", "5B8C2A"), ("Short-term investments", "F2C200"),
+           ("Precious metals", "E08A1E"), ("Foreign stock (US)", "3FA9F5")]  # order of the example graph
 sr = {k: f"{BP}$B${v}" for k, v in sub_rows.items()}
-ours = [f"={sr['Turkish stocks (BIST)']}", f"={sr['US stocks']}", None,
+ours = [f"={sr['Turkish stocks (BIST)']}", None,
         f"={sr['TL fixed income']}+{sr['Foreign currency (USD)']}+{sr['Cash']}",
-        f"={sr['Precious metals']}"]
-profiles = [("Conservative", [.14, .06, .50, .30, None]), ("Our portfolio", ours),
-            ("Balanced", [.35, .15, .40, .10, None]), ("Growth", [.49, .21, .25, .05, None]),
-            ("Aggressive", [.60, .25, .15, None, None])]  # None = empty cell (0%, no slice)
+        f"={sr['Precious metals']}", f"={sr['US stocks']}"]
+profiles = [("Conservative", [.14, .50, .30, None, .06]), ("Our portfolio", ours),
+            ("Balanced", [.35, .40, .10, None, .15]), ("Growth", [.49, .25, .05, None, .21]),
+            ("Aggressive growth", [.60, .15, None, None, .25])]  # None = empty cell (0%, no slice)
 T0 = 20  # table under the charts
 rp.merge_cells(start_row=T0, start_column=1, end_row=T0, end_column=4)
 rp.cell(T0, 1, "Asset class").font = B
@@ -325,7 +329,7 @@ for i, (cname, color) in enumerate(cats_rp, T0 + 1):
     rp.cell(i, 1).fill = PatternFill("solid", fgColor=color)
     rp.merge_cells(start_row=i, start_column=2, end_row=i, end_column=4); rp.cell(i, 2, cname)
     for j, (pname, vals) in enumerate(profiles):
-        c = rp.cell(i, 5 + 2 * j, vals[i - T0 - 1]); c.number_format = "0.0%"
+        c = rp.cell(i, 5 + 2 * j, vals[i - T0 - 1]); c.number_format = "0.00%" if pname == "Our portfolio" else "0%"
         c.alignment = Alignment(horizontal="center")
         rp.merge_cells(start_row=i, start_column=5 + 2 * j, end_row=i, end_column=6 + 2 * j)
         if pname == "Our portfolio": c.font = B
@@ -333,7 +337,7 @@ TS = T0 + len(cats_rp) + 1
 rp.merge_cells(start_row=TS, start_column=2, end_row=TS, end_column=4); rp.cell(TS, 2, "Total stocks").font = B
 for j in range(len(profiles)):
     colL = L(5 + 2 * j)
-    c = rp.cell(TS, 5 + 2 * j, f"={colL}{T0+1}+{colL}{T0+2}"); c.number_format = "0.0%"; c.font = B
+    c = rp.cell(TS, 5 + 2 * j, f"={colL}{T0+1}+{colL}{T0+5}"); c.number_format = "0.00%" if j == 1 else "0%"; c.font = B
     c.alignment = Alignment(horizontal="center")
     rp.merge_cells(start_row=TS, start_column=5 + 2 * j, end_row=TS, end_column=6 + 2 * j)
 for col in range(1, 15): rp.cell(TS, col).border = Border(top=thin, bottom=med)
@@ -349,7 +353,7 @@ for j, (pname, _) in enumerate(profiles):
     # same simple label setup as the main pie chart; zero classes are empty cells, so they get no slice or label
     s_.dLbls = DataLabelList(); s_.dLbls.showPercent = True; s_.dLbls.showVal = False
     s_.dLbls.showCatName = False; s_.dLbls.showSerName = False; s_.dLbls.showLegendKey = False
-    s_.dLbls.numFmt = "0%"; s_.dLbls.dLblPos = "outEnd"
+    s_.dLbls.numFmt = "0.00%" if pname == "Our portfolio" else "0%"; s_.dLbls.dLblPos = "outEnd"
     pc_.height = 7.5; pc_.width = 7.6
     rp.add_chart(pc_, f"{L(1 + 4 * j)}3")
 

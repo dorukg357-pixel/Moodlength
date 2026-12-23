@@ -23,6 +23,8 @@ def _values(ref):
 def add_chart_cache(data):
     global cached
     root = etree.fromstring(data)
+    for nf in root.iter(_c("numFmt")):  # use our label format, not the cell format
+        if nf.get("sourceLinked") is None: nf.set("sourceLinked", "0")
     for ref in root.iter(_c("numRef"), _c("strRef")):
         f = ref.find(_c("f")); v = _values(f.text)
         for old in ref.findall(_c("numCache")) + ref.findall(_c("strCache")): ref.remove(old)

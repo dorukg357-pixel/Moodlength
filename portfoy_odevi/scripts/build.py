@@ -29,22 +29,6 @@ for a in A:
 cv={c:sum(a[5] for a in A if a[0]==c) for c in cats}
 DATE="14.12.2026"
 
-# ---------- 2. Pasta grafik ----------
-colors={"TL fixed income":"#5B8C2A","Foreign currency (USD)":"#F2C200","Precious metals":"#E08A1E",
-        "Turkish stocks (BIST)":"#1F4E79","US stocks":"#3FA9F5","Cash":"#9E9E9E"}
-fig,ax=plt.subplots(figsize=(10,6.2),dpi=200)
-vals=[cv[c] for c in cats]
-def lab(p): return f"{p:.1f}%" if p>=1 else ""
-w,t,at=ax.pie(vals,colors=[colors[c] for c in cats],startangle=90,counterclock=False,
-    autopct=lab,pctdistance=0.72,wedgeprops=dict(edgecolor="white",linewidth=2),
-    textprops=dict(color="white",fontsize=13,fontweight="bold"))
-ax.set_aspect("equal")
-legend=[f"{c}: {cv[c]:,.0f} TL ({cv[c]/TOTAL*100:.2f}%)" for c in cats]
-ax.legend(w,legend,loc="center left",bbox_to_anchor=(1.0,0.5),frameon=False,fontsize=11)
-fig.suptitle(f"Beginning Portfolio – {DATE}",fontsize=18,fontweight="bold",x=0.42,y=0.97)
-ax.set_title("Total: 7,000,000 TL  |  USD/TRY 51.2330",fontsize=11,color="#555")
-fig.tight_layout(); fig.savefig(OUT+"2_pie_chart_14.12.2026.png",bbox_inches="tight"); plt.close(fig)
-
 # ---------- 3. Tablo (Excel, örnek formatta) ----------
 wb=Workbook(); ws=wb.active; ws.title="Beginning 14.12.2026"
 green=PatternFill("solid",fgColor="3DAE2B"); grey=PatternFill("solid",fgColor="D9D9D9")

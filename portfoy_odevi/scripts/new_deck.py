@@ -2,8 +2,8 @@
 import math, os, re
 import openpyxl
 from pptx.oxml import parse_xml
-from pptx.chart.data import CategoryChartData
-from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION
+from pptx.chart.data import CategoryChartData, XyChartData
+from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION, XL_MARKER_STYLE, XL_TICK_LABEL_POSITION
 from pptx import Presentation
 from pptx.util import Inches, Pt, Emu
 from pptx.dml.color import RGBColor
@@ -345,8 +345,114 @@ def profiles():
         for i in range(5):
             text(s, x, y0 + i * row, cw, row, [fmt.format(v[i]) if v[i] else "–"], 18, NAVY, me, name=f"{name} {names[i]}")
         text(s, x, y0 + 5 * row + 0.06, cw, 0.48, [fmt.format(v[0] + v[4])], 20, NAVY, True, name=f"{name} total stocks")
-    ln = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(0.9), Inches(y0 + 5 * row + 0.03), Inches(12.95), Inches(y0 + 5 * row + 0.03))
-    flat(ln); ln.line.color.rgb = rgb(SKY); ln.line.width = Pt(1)
+
+
+def axis_style(ax, size, fmt, title=None):
+    ax.tick_labels.font.size, ax.tick_labels.font.color.rgb = Pt(size), rgb(NAVY)
+    ax.tick_labels.number_format, ax.tick_labels.number_format_is_linked = fmt, False
+    ax.format.line.color.rgb = rgb(SKY)
+    if title:
+        ax.has_title = True
+        ax.axis_title.text_frame.text = title
+        f = ax.axis_title.text_frame.paragraphs[0].runs[0].font
+        f.size, f.bold, f.color.rgb = Pt(15), True, rgb(BLUE)
+
+
+def beta_method():
+    s = content("How We Calculated Beta")
+    ws = sheet_rows("Weekly Returns")
+    head = {c.value: c.column - 1 for c in ws[2]}
+    pts = [(r[head["BIST 100"]], r[head["ASELS"]]) for r in ws.iter_rows(min_row=4, values_only=True)
+           if isinstance(r[head["ASELS"]], float) and isinstance(r[head["BIST 100"]], float)]
+    beta = next(q[5].value for q in sheet_rows("Beta").iter_rows() if q[1].value == "ASELS")
+    mx, my = (sum(q[i] for q in pts) / len(pts) for i in (0, 1))
+    slope = sum((a - mx) * (b - my) for a, b in pts) / sum((a - mx) ** 2 for a, _ in pts)
+    assert abs(slope - beta) < 1e-9, (slope, beta)
+    # left: four steps
+    for i, (head_, sub) in enumerate([
+        ("Weekly prices", "2 years, Yahoo Finance"),
+        ("Weekly returns", "(this week – last week) / last week"),
+        ("Market index", "BIST 100 and S&P 500"),
+        ("Beta = slope of the line", "=SLOPE(stock, market)"),
+    ]):
+        y = 1.6 + i * 1.3
+        box(s, 0.8, y, 4.9, 1.15, "FFFFFF", f"Step {i + 1}", PALE)
+        c = s.shapes.add_shape(MSO_SHAPE.OVAL, Inches(1.0), Inches(y + 0.275), Inches(0.6), Inches(0.6))
+        c.name = f"Step number {i + 1}"; c.fill.solid(); c.fill.fore_color.rgb = rgb(NAVY); c.line.fill.background(); flat(c)
+        text(s, 0.95, y + 0.275, 0.7, 0.6, [str(i + 1)], 20, "FFFFFF", True, name=f"Number {i + 1}")
+        text(s, 1.7, y + 0.12, 3.95, 0.5, [head_], 22, NAVY, True, PP_ALIGN.LEFT)
+        text(s, 1.7, y + 0.58, 3.95, 0.45, [sub], 16, BLUE, align=PP_ALIGN.LEFT)
+    # right: example, every point is one week
+    x, w = 6.0, 6.53
+    box(s, x, 1.6, w, 5.05, "FFFFFF", "Example box", PALE)
+    text(s, x + 0.15, 1.68, 3.6, 0.55, ["Example: ASELSAN"], 22, NAVY, True, PP_ALIGN.LEFT)
+    box(s, x + w - 2.15, 1.75, 1.95, 0.55, PALE, "Beta box")
+    text(s, x + w - 2.15, 1.75, 1.95, 0.55, [f"Beta = {beta:.2f}"], 22, NAVY, True)
+    cd = XyChartData(number_format="0%")
+    ser = cd.add_series("ASELSAN")
+    for a, b in pts:
+        ser.add_data_point(a, b)
+    gf = s.shapes.add_chart(XL_CHART_TYPE.XY_SCATTER, Inches(x + 0.1), Inches(2.35), Inches(w - 0.25), Inches(4.25), cd)
+    gf.name = "ASELSAN and BIST 100"
+    ch = gf.chart
+    ch.has_legend = ch.has_title = False
+    q = ch.plots[0].series[0]
+    q.format.line.fill.background()
+    q.marker.style, q.marker.size = XL_MARKER_STYLE.CIRCLE, 6
+    q.marker.format.fill.solid(); q.marker.format.fill.fore_color.rgb = rgb(SKY)
+    q.marker.format.line.color.rgb = rgb(BLUE)
+    q._element.find(qn("c:xVal")).addprevious(parse_xml(
+        '<c:trendline xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+        f'<c:spPr><a:ln w="38100" cap="rnd"><a:solidFill><a:srgbClr val="{NAVY}"/></a:solidFill><a:prstDash val="solid"/></a:ln></c:spPr>'
+        '<c:trendlineType val="linear"/><c:dispRSqr val="0"/><c:dispEq val="0"/></c:trendline>'))
+    for ax, title in ((ch.category_axis, "BIST 100 weekly return"), (ch.value_axis, "ASELSAN weekly return")):
+        axis_style(ax, 12, "0%", title)
+        ax.has_major_gridlines = False
+        ax.tick_label_position = XL_TICK_LABEL_POSITION.LOW
+    lim = lambda k: (math.floor(min(q[k] for q in pts) * 20) / 20, math.ceil(max(q[k] for q in pts) * 20) / 20)
+    for ax, k, step in ((ch.category_axis, 0, 0.05), (ch.value_axis, 1, 0.1)):
+        ax.minimum_scale, ax.maximum_scale = (math.floor(lim(k)[0] / step + 1e-9) * step, math.ceil(lim(k)[1] / step - 1e-9) * step)
+        ax.major_unit = step
+
+
+def beta_chart():
+    s = content("Stock Betas – 14.12.2026")
+    rows = [q for q in sheet_rows("Beta").iter_rows(min_row=5, max_col=8, values_only=True)]
+    nm = {"ASELS": "ASELSAN", "TUPRS": "TÜPRAŞ", "YKBNK": "Yapı Kredi", "AKBNK": "Akbank", "BIMAS": "BİM",
+          "NVDA": "NVIDIA", "SPCX": "SpaceX", "INTC": "Intel"}
+    st = sorted([(q[5], nm[q[1]], q[2]) for q in rows if q[1] in nm])
+    avg = {q[0]: q[5] for q in rows if q[0] and "average" in q[0]}
+    cd = CategoryChartData(number_format="0.00")
+    cd.categories = [n for _, n, _ in st]
+    cd.add_series("Beta", [b for b, _, _ in st])
+    box(s, 0.8, 1.6, 8.5, 5.05, "FFFFFF", "Chart box", PALE)
+    gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.9), Inches(2.15), Inches(8.3), Inches(4.45), cd)
+    gf.name = "Beta chart"
+    ch = gf.chart
+    ch.has_legend = ch.has_title = False
+    pl = ch.plots[0]; pl.gap_width = 45; pl.has_data_labels = True
+    pie_labels(pl.series[0], 18, "0.00", {i for i, q in enumerate(st) if q[2] == "BIST 100"})
+    tr, us = CAT["Turkish stocks (BIST)"], CAT["US stocks"]
+    for i, (_, _, idx) in enumerate(st):
+        f = pl.series[0].points[i].format.fill
+        f.solid(); f.fore_color.rgb = rgb(tr if idx == "BIST 100" else us)
+    axis_style(ch.category_axis, 14, "General")
+    va = ch.value_axis
+    axis_style(va, 14, '[=1]"Market = 1";0')
+    va.minimum_scale, va.maximum_scale, va.major_unit = 0, 2.5, 1
+    va.has_major_gridlines = True
+    va.major_gridlines.format.line.color.rgb = rgb(SKY); va.major_gridlines.format.line.width = Pt(1.5)
+    va.format.line.fill.background()
+    for x, c, n in ((1.1, tr, "Turkish stocks (BIST 100)"), (4.4, us, "US stocks (S&P 500)")):
+        box(s, x, 1.82, 0.24, 0.24, c, f"Colour {n}")
+        text(s, x + 0.27, 1.71, 2.9, 0.46, [n], 16, NAVY, align=PP_ALIGN.LEFT)
+    for i, (k, lab, fill, col) in enumerate([("Stock portfolio average", "Average beta", NAVY, "FFFFFF"),
+                                             ("Turkish stocks average", "Turkish stocks", PALE, NAVY),
+                                             ("US stocks average", "US stocks", PALE, NAVY)]):
+        y = 1.6 + i * 1.75
+        box(s, 9.6, y, 2.93, 1.55, fill, f"Box {lab}")
+        text(s, 9.6, y + 0.12, 2.93, 0.85, [f"{avg[k]:.2f}"], 44, col, True)
+        text(s, 9.6, y + 0.95, 2.93, 0.45, [lab], 18, col)
 
 
 cover()
@@ -355,4 +461,6 @@ pie_slide()
 beginning()
 risks()
 profiles()
+beta_method()
+beta_chart()
 prs.save(OUT)
